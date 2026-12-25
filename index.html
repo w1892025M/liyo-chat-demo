@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Liyo Chat Demo</title>
+  <style>
+    body { margin: 0; font-family: sans-serif; background: #0d0d0f; color: #fff; display: flex; flex-direction: column; height: 100vh; }
+    header { padding: 12px 16px; background: #16161a; border-bottom: 1px solid #26262e; display: flex; justify-content: space-between; align-items: center; }
+    .top-controls { padding: 10px; background: #141418; display: flex; gap: 8px; flex-wrap: wrap; }
+    input, select { padding: 10px; border-radius: 8px; border: none; font-size: 15px; }
+    #nameInput { flex: 1; min-width: 150px; background: #f2f2f5; color: #111; }
+    #messages { flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+    .msg { background: #1c1c22; border: 1px solid #2b2b34; border-radius: 10px; padding: 10px; }
+    .msg-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 4px; font-size: 13px; color: #b9b9c6; }
+    .msg-actions { display: flex; gap: 6px; }
+    .msg-actions button { background: #2a2a35; color: #fff; border: none; border-radius: 6px; padding: 4px 8px; font-size: 12px; cursor: pointer; }
+    .msg-actions .danger { background: #6b1d24; }
+    .composer { padding: 10px; background: #141418; display: flex; gap: 8px; border-top: 1px solid #26262e; }
+    #textInput { flex: 1; background: #f2f2f5; color: #111; }
+    #sendBtn { background: #d92b2b; color: #fff; border: none; border-radius: 8px; padding: 0 18px; font-size: 15px; cursor: pointer; }
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,.72); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50; }
+    .modal { width: 100%; max-width: 420px; background: #1b1b22; border: 1px solid #32323d; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+    .modal button { padding: 10px; border: none; border-radius: 8px; cursor: pointer; font-size: 14px; }
+    .btn-primary { background: #d92b2b; color: #fff; }
+    .btn-secondary { background: #2e2e39; color: #fff; }
+    .blocked-item { display: flex; justify-content: space-between; align-items: center; background: #24242d; padding: 8px 10px; border-radius: 8px; font-size: 13px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div>غرفة الدردشة (liyo-chat-demo)</div>
+    <button class="btn-secondary" style="padding:6px 10px;border:none;border-radius:8px;color:#fff;" onclick="openBlockedModal()">المحظورون</button>
+  </header>
+
+  <div class="top-controls">
+    <input id="nameInput" type="text" placeholder="اسمك" maxlength="40" />
+  </div>
+
+  <div id="messages"></div>
+
+  <form class="composer" id="chatForm">
+    <button id="sendBtn" type="submit">إرسال</button>
+    <input id="textInput" type="text" placeholder="اكتب رسالتك..." maxlength="500" required />
+  </form>
+
+  <div class="modal-backdrop" id="reportModal">
+    <div class="modal">
+      <h3 style="margin:0;">إبلاغ أو حظر</h3>
+      <div id="reportTargetInfo" style="font-size:13px;color:#c7c7d4;"></div>
+      <select id="reportReason" style="background:#2a2a35;color:#fff;">
+        <option value="محتوى مسيء أو تحرش">محتوى مسيء أو تحرش</option>
+        <option value="سبام أو روابط احتيالية">سبام أو روابط احتيالية</option>
+        <option value="انتحال شخصية">انتحال شخصية</option>
+        <option value="سبب آخر">سبب آخر</option>
+      </select>
+      <button class="btn-primary" id="submitReportBtn" type="button">إرسال البلاغ</button>
+      <button class="btn-secondary" id="blockUserBtn" type="button">حظر هذا المستخدم</button>
+      <button class="btn-secondary" onclick="closeModals()" type="button">إلغاء</button>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="blockedModal">
+    <div class="modal">
+      <h3 style="margin:0;">المستخدمون المحظورون</h3>
+      <div id="blockedList" style="display:flex;flex-direction:column;gap:6px;max-height:240px;overflow-y:auto;"></div>
+      <button class="btn-secondary" onclick="closeModals()" type="button">إغلاق</button>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getDatabase, ref, push, onChildAdded, onChildRemoved, set, remove, onValue
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+// For Firebase JS SDK v7.20.0 and later, measurementId is optional
+const firebaseConfig = {
+  apiKey: "AIzaSyDFK5-13KZBVZ7fYTBi35EZBBQDPvH68ZQ",
+  authDomain: "liyo-chat-demo.firebaseapp.com",
+  databaseURL: "https://liyo-chat-demo-default-rtdb.firebaseio.com",
+  projectId: "liyo-chat-demo",
+  storageBucket: "liyo-chat-demo.firebasestorage.app",
+  messagingSenderId: "827311891733",
+  appId: "1:827311891733:web:ead14c039a72d7016c751c",
+  measurementId: "G-QE49GS22ZG"
+};
+ 
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+
+    const messagesRef = ref(db, "messages");
+    const reportsRef = ref(db, "reports");
+
+    const auth = getAuth(app);
+let currentUid = null;
+let authReady = false;
+
+const sendBtn = document.getElementById("sendBtn");
+if (sendBtn) sendBtn.disabled = true;
+
+function requireAuth(label = "إتمام العملية") {
+  if (!authReady || !currentUid) {
+        alert("Please wait for anonymous sign-in.");
+
+    return false;
+  }
+  return true;
+}
+
+onAuthStateChanged(auth, (user) => {
+  if (!user) {
+    authReady = false;
+    currentUid = null;
+    if (sendBtn) sendBtn.disabled = true;
+    return;
+  }
+
+  currentUid = user.uid;
+  authReady = true;
+  if (sendBtn) sendBtn.disabled = false;
+
+  if (typeof startBlocksListener === "function") startBlocksListener();
+  if (typeof startMessagesListener === "function") startMessagesListener();
+});
+
+signInAnonymously(auth).catch((err) => {
+  console.error("Anonymous sign-in failed:", err);
+    alert("Failed to start anonymous session.");
+
+});
+
+
+    let blockedUsers = {};
+    let selectedTarget = null;
+
+    const messagesEl = document.getElementById("messages");
+    const nameInput = document.getElementById("nameInput");
+    const textInput = document.getElementById("textInput");
+    const chatForm = document.getElementById("chatForm");
+
+    nameInput.value = localStorage.getItem("liyo_name") || "";
+    nameInput.addEventListener("input", () => localStorage.setItem("liyo_name", nameInput.value.trim()));
+
+    onValue(ref(db, `blocks/${currentUid}`), (snap) => {
+      blockedUsers = snap.val() || {};
+      renderBlockedList();
+      applyBlocksToDom();
+    });
+
+    function formatTime(ms) {
+      if (!ms) return "";
+      return new Date(ms).toLocaleTimeString("ar", { hour: "2-digit", minute: "2-digit" });
+    }
+
+    function applyBlocksToDom() {
+      document.querySelectorAll(".msg").forEach((el) => {
+        const uid = el.dataset.uid;
+        el.style.display = uid && blockedUsers[uid] ? "none" : "block";
+      });
+    }
+
+    onChildAdded(messagesRef, (snap) => {
+      const data = snap.val();
+      if (!data) return;
+
+      const existing = messagesEl.querySelector(`[data-key="${snap.key}"]`);
+      if (existing) existing.remove();
+
+      const div = document.createElement("div");
+      div.className = "msg";
+      div.dataset.key = snap.key;
+      div.dataset.uid = data.uid || "";
+
+      if (data.uid && blockedUsers[data.uid]) {
+        div.style.display = "none";
+      }
+
+      const head = document.createElement("div");
+      head.className = "msg-head";
+
+      const author = document.createElement("span");
+      author.textContent = `${data.user || "مجهول"} • ${formatTime(data.time)}`;
+
+      const actions = document.createElement("div");
+      actions.className = "msg-actions";
+
+      if (data.uid && data.uid !== currentUid) {
+        const reportBtn = document.createElement("button");
+        reportBtn.textContent = "إبلاغ / حظر";
+        reportBtn.onclick = () => openReportModal(snap.key, data);
+        actions.appendChild(reportBtn);
+      }
+
+      if (data.uid === currentUid) {
+        const delBtn = document.createElement("button");
+        delBtn.className = "danger";
+        delBtn.textContent = "حذف";
+        delBtn.onclick = () => remove(ref(db, `messages/${snap.key}`));
+        actions.appendChild(delBtn);
+      }
+
+      head.appendChild(author);
+      head.appendChild(actions);
+
+      const body = document.createElement("div");
+      body.textContent = data.text || "";
+
+      div.appendChild(head);
+      div.appendChild(body);
+      messagesEl.appendChild(div);
+      messagesEl.scrollTop = messagesEl.scrollHeight;
+    });
+
+    onChildRemoved(messagesRef, (snap) => {
+      const el = messagesEl.querySelector(`[data-key="${snap.key}"]`);
+      if (el) el.remove();
+    });
+
+    chatForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const user = (nameInput.value || "").trim() || "مجهول";
+      const text = (textInput.value || "").trim();
+      if (!text) return;
+
+      await push(messagesRef, {
+        uid: currentUid,
+        user,
+        text,
+        time: Date.now()
+      });
+
+      textInput.value = "";
+    });
+
+    window.openReportModal = (msgId, data) => {
+      selectedTarget = { msgId, uid: data.uid, user: data.user || "مجهول" };
+      document.getElementById("reportTargetInfo").textContent = `المستخدم: ${selectedTarget.user} — الرسالة: "${data.text || ""}"`;
+      document.getElementById("reportModal").style.display = "flex";
+    };
+
+    window.openBlockedModal = () => {
+      renderBlockedList();
+      document.getElementById("blockedModal").style.display = "flex";
+    };
+
+    window.closeModals = () => {
+      document.getElementById("reportModal").style.display = "none";
+      document.getElementById("blockedModal").style.display = "none";
+    };
+
+    document.getElementById("submitReportBtn").addEventListener("click", async () => {
+      if (!selectedTarget) return;
+      const reason = document.getElementById("reportReason").value;
+      await push(reportsRef, {
+        reporterUid: currentUid,
+        reportedUid: selectedTarget.uid || "",
+        reportedUser: selectedTarget.user,
+        messageId: selectedTarget.msgId,
+        reason,
+        time: Date.now()
+      });
+      alert("تم إرسال البلاغ بنجاح.");
+      closeModals();
+    });
+
+    document.getElementById("blockUserBtn").addEventListener("click", async () => {
+      if (!selectedTarget?.uid) return;
+      await set(ref(db, `blocks/${currentUid}/${selectedTarget.uid}`), {
+        user: selectedTarget.user,
+        time: Date.now()
+      });
+      alert("تم حظر المستخدم وإخفاء رسائله.");
+      closeModals();
+    });
+
+    function renderBlockedList() {
+      const listEl = document.getElementById("blockedList");
+      if (!listEl) return;
+      const entries = Object.entries(blockedUsers);
+      if (!entries.length) {
+        listEl.innerHTML = "<div style='color:#9c9cab;font-size:13px;'>لا يوجد مستخدمون محظورون.</div>";
+        return;
+      }
+      listEl.innerHTML = "";
+      entries.forEach(([uid, info]) => {
+        const row = document.createElement("div");
+        row.className = "blocked-item";
+        const label = document.createElement("span");
+        label.textContent = info?.user || uid;
+        const btn = document.createElement("button");
+        btn.className = "btn-secondary";
+        btn.textContent = "إلغاء الحظر";
+        btn.onclick = () => remove(ref(db, `blocks/${currentUid}/${uid}`));
+        row.appendChild(label);
+        row.appendChild(btn);
+        listEl.appendChild(row);
+      });
+    }
+  </script>
+</body>
+</html>
