@@ -1,10 +1,10 @@
-const CACHE_NAME = 'liyo-chat-v4';
+const CACHE_NAME = 'liyo-chat-v5';
 const ASSETS = [
-  '/liyo-chat-demo/',
-  '/liyo-chat-demo/index.html',
-  '/liyo-chat-demo/manifest.json',
-  '/liyo-chat-demo/icon-192.png',
-  '/liyo-chat-demo/icon-512.png'
+  './',
+  './index.html',
+  './manifest.json',
+  './icon-192.png',
+  './icon-512.png'
 ];
 
 self.addEventListener('install', (event) => {
