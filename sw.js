@@ -1,8 +1,10 @@
-const CACHE_NAME = 'liyo-chat-v3';
+const CACHE_NAME = 'liyo-chat-v4';
 const ASSETS = [
   '/liyo-chat-demo/',
   '/liyo-chat-demo/index.html',
-  '/liyo-chat-demo/manifest.json'
+  '/liyo-chat-demo/manifest.json',
+  '/liyo-chat-demo/icon-192.png',
+  '/liyo-chat-demo/icon-512.png'
 ];
 
 self.addEventListener('install', (event) => {
@@ -15,9 +17,7 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys().then((keys) =>
-      Promise.all(
-        keys.filter((key) => key !== CACHE_NAME).map((key) => caches.delete(key))
-      )
+      Promise.all(keys.filter((key) => key !== CACHE_NAME).map((key) => caches.delete(key)))
     ).then(() => self.clients.claim())
   );
 });
