@@ -1,4 +1,5 @@
-const CACHE_NAME = 'liyo-chat-v5';
+const CACHE_NAME = 'liyo-chat-v6';
+
 const ASSETS = [
   './',
   './index.html',
