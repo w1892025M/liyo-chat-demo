@@ -1,4 +1,5 @@
-const CACHE_NAME = 'liyo-chat-v1';
+const CACHE_NAME = 'liyo-chat-v2';
+
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();
