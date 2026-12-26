@@ -3,7 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Liyo Chat Demo</title>
+  <title>Liyo Chat Demo</title> 
+  <link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0b0f19">
+
   <style>
     body { margin: 0; font-family: sans-serif; background: #0d0d0f; color: #fff; display: flex; flex-direction: column; height: 100vh; }
     header { padding: 12px 16px; background: #16161a; border-bottom: 1px solid #26262e; display: flex; justify-content: space-between; align-items: center; }
@@ -298,6 +301,10 @@ signInAnonymously(auth).catch((err) => {
         listEl.appendChild(row);
       });
     }
-  </script>
+  </script> 
+  <script>navigator.serviceWorker?.register('sw.js');</script>
+
 </body>
 </html>
+
+
