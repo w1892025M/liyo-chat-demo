@@ -54,6 +54,20 @@
       padding: 16px;
       margin-bottom: 14px;
       font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .banner:active {
+      transform: scale(0.99);
+    }
+    .banner-sub {
+      font-size: 12px;
+      font-weight: 400;
+      color: #cbd5e1;
+      margin-top: 4px;
     }
     .room-card {
       display: flex;
@@ -108,6 +122,13 @@
       background: #2563eb;
       border-color: #3b82f6;
     }
+    button.mini-btn {
+      padding: 2px 8px;
+      font-size: 11px;
+      border-radius: 999px;
+      background: #1e293b;
+      border-color: #334155;
+    }
     .messages {
       display: flex;
       flex-direction: column;
@@ -118,19 +139,24 @@
       border: 1px solid #1f2937;
       border-radius: 12px;
       padding: 10px 12px;
-      max-width: 88%;
-      align-self: flex-end;
+      max-width: 82%;
+      min-width: 110px;
+      align-self: flex-start;
       word-break: break-word;
     }
     .bubble.mine {
       background: #1d3557;
       border-color: #2b4c7e;
-      align-self: flex-start;
+      align-self: flex-end;
     }
     .bubble .meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
       font-size: 11px;
       color: #cbd5e1;
-      opacity: 0.85;
+      opacity: 0.9;
       margin-bottom: 4px;
     }
     .card {
@@ -163,6 +189,26 @@
       border: 1px solid #26334d;
       padding: 12px 8px;
       font-size: 13px;
+    }
+    .dm-list {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 10px;
+    }
+    .dm-chip {
+      background: #172033;
+      border: 1px solid #2b3a55;
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 12px;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .dm-chip.active {
+      background: #2563eb;
+      border-color: #3b82f6;
     }
     .bottom-nav {
       position: fixed;
@@ -202,7 +248,13 @@
 
   <!-- تبويب 1: الغرف -->
   <section id="view-rooms" class="view active">
-    <div class="banner">Liyo Party Rooms — غرف الدردشة المباشرة</div>
+    <div id="livePartyBanner" class="banner" role="button" tabindex="0">
+      <div>
+        <div>Liyo Party Rooms — غرف الدردشة المباشرة</div>
+        <div class="banner-sub">اضغط للانضمام فوراً إلى البث المباشر</div>
+      </div>
+      <span class="badge">انضمام</span>
+    </div>
 
     <div class="card">
       <div class="row">
@@ -215,13 +267,15 @@
     <div id="rooms-list"></div>
   </section>
 
-  <!-- تبويب 2: الرسائل -->
+  <!-- تبويب 2: الرسائل (عامة + خاصة) -->
   <section id="view-chat" class="view">
     <div class="row" style="align-items: center; margin-bottom: 10px;">
       <button id="backToRoomsBtn" type="button">← الغرف</button>
       <strong id="currentRoomTitle" style="flex: 1;">غرفة الدردشة العامة</strong>
       <span id="roomIdBadge" class="badge">general</span>
     </div>
+
+    <div id="dmChips" class="dm-list" aria-label="المحادثات الخاصة"></div>
 
     <div class="controls">
       <input id="nameInput" type="text" placeholder="اسمك" maxlength="40" />
@@ -251,6 +305,15 @@
     <div class="card">
       <div class="room-meta">المحفظة (نقاط تجريبية)</div>
       <strong id="walletCoins" style="font-size: 20px;">0</strong>
+
+      <input
+        id="profileNameInput"
+        type="text"
+        placeholder="اكتب اسمك هنا..."
+        maxlength="40"
+        style="width: 100%; margin-top: 12px;"
+      />
+
       <div class="row" style="margin-top: 10px;">
         <button id="saveProfileBtn" class="primary" type="button" style="flex: 1;">حفظ الاسم في ملفي</button>
       </div>
@@ -272,7 +335,6 @@
   </nav>
 
   <script>
-    // تسجيل Service Worker بمسار نسبي يطابق GitHub Pages
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => {
         navigator.serviceWorker
@@ -289,6 +351,7 @@
       getDatabase,
       ref,
       set,
+      update,
       push,
       onValue,
       onChildAdded,
@@ -310,8 +373,10 @@
     const auth = getAuth(app);
     const db = getDatabase(app);
 
+    const STORAGE_NAME_KEY = "liyo_user_name";
     const roomsRootRef = ref(db, "rooms");
     const defaultRooms = [
+      { id: "live_party", title: "البث المباشر — Liyo Party", online: 1 },
       { id: "general", title: "غرفة الدردشة العامة", online: 1 },
       { id: "party", title: "غرفة السهرة والترحيب", online: 1 }
     ];
@@ -320,12 +385,15 @@
     const roomsStatusEl = document.getElementById("roomsStatus");
     const newRoomInput = document.getElementById("newRoomInput");
     const createRoomBtn = document.getElementById("createRoomBtn");
+    const livePartyBanner = document.getElementById("livePartyBanner");
 
     const currentRoomTitleEl = document.getElementById("currentRoomTitle");
     const roomIdBadgeEl = document.getElementById("roomIdBadge");
     const backToRoomsBtn = document.getElementById("backToRoomsBtn");
+    const dmChipsEl = document.getElementById("dmChips");
 
     const nameInput = document.getElementById("nameInput");
+    const profileNameInput = document.getElementById("profileNameInput");
     const msgInput = document.getElementById("msgInput");
     const sendBtn = document.getElementById("sendBtn");
     const chatBox = document.getElementById("messages");
@@ -336,10 +404,41 @@
     const profileStatusEl = document.getElementById("profileStatus");
     const blockedBtn = document.getElementById("blockedBtn");
 
+    let chatMode = "room"; // "room" | "dm"
     let currentRoomId = "general";
-    let activeMessagesRef = null;
+    let activeDmChatId = null;
+    let activeDmTarget = null;
+    let activeChatRef = null;
     let activeUserRef = null;
+    let activeUserChatsRef = null;
     let currentUserUid = null;
+    let userChatsMap = {};
+
+    function getCurrentName() {
+      const typed =
+        (profileNameInput?.value || "").trim() ||
+        (nameInput?.value || "").trim() ||
+        localStorage.getItem(STORAGE_NAME_KEY) ||
+        "مجهول";
+      return typed;
+    }
+
+    function syncNameUI(name) {
+      const clean = (name || "").trim();
+      if (profileNameInput && profileNameInput.value !== clean) profileNameInput.value = clean;
+      if (nameInput && nameInput.value !== clean) nameInput.value = clean;
+      profileNameEl.textContent = clean || "مجهول";
+    }
+
+    const cachedName = localStorage.getItem(STORAGE_NAME_KEY);
+    if (cachedName) syncNameUI(cachedName);
+
+    nameInput?.addEventListener("input", () => {
+      if (profileNameInput) profileNameInput.value = nameInput.value;
+    });
+    profileNameInput?.addEventListener("input", () => {
+      if (nameInput) nameInput.value = profileNameInput.value;
+    });
 
     function switchTab(tab) {
       document.querySelectorAll(".view").forEach((v) => v.classList.remove("active"));
@@ -354,6 +453,26 @@
 
     backToRoomsBtn?.addEventListener("click", () => switchTab("rooms"));
     blockedBtn?.addEventListener("click", () => alert("قائمة المحظورين فارغة حالياً"));
+
+    livePartyBanner?.addEventListener("click", async () => {
+      if (currentUserUid) {
+        try {
+          await update(ref(db, "rooms/live_party"), {
+            title: "البث المباشر — Liyo Party",
+            updatedAt: Date.now()
+          });
+        } catch {}
+      }
+      openRoom("live_party", "البث المباشر — Liyo Party");
+    });
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
 
     function renderRoomsList(roomsMap) {
       const entries = [];
@@ -390,46 +509,129 @@
       });
     }
 
-    function escapeHtml(str) {
-      return String(str)
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-    }
+    function renderDmChips() {
+      const entries = Object.entries(userChatsMap || {}).sort(
+        (a, b) => (b[1]?.updatedAt || 0) - (a[1]?.updatedAt || 0)
+      );
 
-    function listenRoomMessages(roomId) {
-      if (activeMessagesRef) {
-        off(activeMessagesRef);
-      }
-      chatBox.innerHTML = "";
-      activeMessagesRef = ref(db, `rooms/${roomId}/messages`);
+      dmChipsEl.innerHTML = "";
+      const roomChip = document.createElement("button");
+      roomChip.type = "button";
+      roomChip.className = `dm-chip ${chatMode === "room" ? "active" : ""}`;
+      roomChip.textContent = "الغرفة العامة";
+      roomChip.addEventListener("click", () => openRoom(currentRoomId, currentRoomTitleEl.textContent));
+      dmChipsEl.appendChild(roomChip);
 
-      onChildAdded(activeMessagesRef, (snap) => {
-        const m = snap.val();
-        if (!m) return;
-        const item = document.createElement("div");
-        const isMine = currentUserUid && m.uid === currentUserUid;
-        item.className = isMine ? "bubble mine" : "bubble";
-
-        const meta = document.createElement("div");
-        meta.className = "meta";
-        meta.textContent = m.user || "مجهول";
-
-        const body = document.createElement("div");
-        body.textContent = m.text || "";
-
-        item.appendChild(meta);
-        item.appendChild(body);
-        chatBox.appendChild(item);
-        chatBox.scrollTop = chatBox.scrollHeight;
+      entries.forEach(([chatId, info]) => {
+        const chip = document.createElement("button");
+        chip.type = "button";
+        chip.className = `dm-chip ${chatMode === "dm" && activeDmChatId === chatId ? "active" : ""}`;
+        chip.textContent = `خاص: ${info?.withName || "مستخدم"}`;
+        chip.addEventListener("click", () => openPrivateChat(info.withUid, info.withName || "مستخدم"));
+        dmChipsEl.appendChild(chip);
       });
     }
 
+    function appendMessageBubble(m, showPrivateBtn) {
+      const item = document.createElement("div");
+      const isMine = currentUserUid && m.uid === currentUserUid;
+      item.className = isMine ? "bubble mine" : "bubble";
+
+      const meta = document.createElement("div");
+      meta.className = "meta";
+
+      const senderSpan = document.createElement("span");
+      senderSpan.textContent = m.user || "مجهول";
+      meta.appendChild(senderSpan);
+
+      if (showPrivateBtn && m.uid && m.uid !== currentUserUid) {
+        const dmBtn = document.createElement("button");
+        dmBtn.type = "button";
+        dmBtn.className = "mini-btn";
+        dmBtn.textContent = "خاص";
+        dmBtn.addEventListener("click", () => openPrivateChat(m.uid, m.user || "مجهول"));
+        meta.appendChild(dmBtn);
+      }
+
+      const body = document.createElement("div");
+      body.textContent = m.text || "";
+
+      item.appendChild(meta);
+      item.appendChild(body);
+      chatBox.appendChild(item);
+      chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    function listenRoomMessages(roomId) {
+      if (activeChatRef) off(activeChatRef);
+      chatBox.innerHTML = "";
+      activeChatRef = ref(db, `rooms/${roomId}/messages`);
+
+      onChildAdded(activeChatRef, (snap) => {
+        const m = snap.val();
+        if (m) appendMessageBubble(m, true);
+      });
+    }
+
+    function makeChatId(uidA, uidB) {
+      return [uidA, uidB].sort().join("_");
+    }
+
+    async function openPrivateChat(targetUid, targetName = "مستخدم") {
+      if (!currentUserUid || !targetUid || currentUserUid === targetUid) return;
+
+      chatMode = "dm";
+      activeDmTarget = { uid: targetUid, name: targetName };
+      activeDmChatId = makeChatId(currentUserUid, targetUid);
+
+      currentRoomTitleEl.textContent = `محادثة خاصة: ${targetName}`;
+      roomIdBadgeEl.textContent = "خاص";
+      renderDmChips();
+      switchTab("chat");
+
+      const now = Date.now();
+      const myName = getCurrentName();
+      try {
+        await Promise.all([
+          update(ref(db, `userChats/${currentUserUid}/${activeDmChatId}`), {
+            withUid: targetUid,
+            withName: targetName,
+            updatedAt: now
+          }),
+          update(ref(db, `userChats/${targetUid}/${activeDmChatId}`), {
+            withUid: currentUserUid,
+            withName: myName,
+            updatedAt: now
+          })
+        ]);
+      } catch (err) {
+        console.error("DM index error:", err);
+      }
+
+      if (activeChatRef) off(activeChatRef);
+      chatBox.innerHTML = "";
+      activeChatRef = ref(db, `directChats/${activeDmChatId}/messages`);
+
+      onChildAdded(
+        activeChatRef,
+        (snap) => {
+          const m = snap.val();
+          if (m) appendMessageBubble(m, false);
+        },
+        (err) => {
+          console.error("DM read error:", err);
+          chatBox.innerHTML = `<div class="status-note">تعذر فتح الرسائل الخاصة (راجع Rules)</div>`;
+        }
+      );
+    }
+
     function openRoom(roomId, title) {
+      chatMode = "room";
+      activeDmChatId = null;
       currentRoomId = roomId;
       currentRoomTitleEl.textContent = title || roomId;
       roomIdBadgeEl.textContent = roomId;
+      renderDmChips();
       switchTab("chat");
       if (currentUserUid) {
         listenRoomMessages(currentRoomId);
@@ -440,9 +642,7 @@
       for (const room of defaultRooms) {
         try {
           await set(ref(db, `rooms/${room.id}/title`), room.title);
-        } catch {
-          // إذا كانت القواعد تمنع الكتابة قبل التحديث، نكتفي بالقراءة
-        }
+        } catch {}
       }
     }
 
@@ -472,7 +672,7 @@
     sendBtn?.addEventListener("click", async () => {
       const uid = auth.currentUser?.uid;
       const text = (msgInput?.value || "").trim();
-      const user = (nameInput?.value || "مجهول").trim();
+      const user = getCurrentName();
 
       if (!uid) {
         alert("جاري تسجيل الدخول، حاول بعد ثانية");
@@ -481,12 +681,28 @@
       if (!text || text.length > 500) return;
 
       try {
-        await push(ref(db, `rooms/${currentRoomId}/messages`), {
-          user,
-          text,
-          time: Date.now(),
-          uid
-        });
+        if (chatMode === "dm" && activeDmChatId) {
+          await push(ref(db, `directChats/${activeDmChatId}/messages`), {
+            user,
+            text,
+            time: Date.now(),
+            uid
+          });
+          const now = Date.now();
+          if (activeDmTarget?.uid) {
+            await Promise.all([
+              update(ref(db, `userChats/${uid}/${activeDmChatId}`), { updatedAt: now }),
+              update(ref(db, `userChats/${activeDmTarget.uid}/${activeDmChatId}`), { updatedAt: now })
+            ]).catch(() => {});
+          }
+        } else {
+          await push(ref(db, `rooms/${currentRoomId}/messages`), {
+            user,
+            text,
+            time: Date.now(),
+            uid
+          });
+        }
         if (msgInput) msgInput.value = "";
       } catch (err) {
         console.error("Send error:", err);
@@ -495,11 +711,19 @@
     });
 
     saveProfileBtn?.addEventListener("click", async () => {
-      if (!currentUserUid) return;
-      const displayName = (nameInput?.value || "مجهول").trim() || "مجهول";
+      const displayName = getCurrentName() || "مجهول";
+      localStorage.setItem(STORAGE_NAME_KEY, displayName);
+      syncNameUI(displayName);
+
+      if (!currentUserUid) {
+        profileStatusEl.textContent = "تم حفظ الاسم محلياً";
+        return;
+      }
       try {
-        await set(ref(db, `users/${currentUserUid}/name`), displayName);
-        profileNameEl.textContent = displayName;
+        await update(ref(db, `users/${currentUserUid}`), {
+          name: displayName,
+          updatedAt: Date.now()
+        });
         profileStatusEl.textContent = "تم حفظ الاسم";
       } catch (err) {
         console.error("Profile save error:", err);
@@ -521,15 +745,20 @@
       activeUserRef = ref(db, `users/${currentUser.uid}`);
       onValue(activeUserRef, (snap) => {
         const u = snap.val();
-        if (u?.name) {
-          profileNameEl.textContent = u.name;
-          if (nameInput && !nameInput.value) nameInput.value = u.name;
-        }
+        const savedName = u?.name || localStorage.getItem(STORAGE_NAME_KEY) || "مجهول";
+        syncNameUI(savedName);
         document.getElementById("statFriends").textContent = u?.friends ?? 0;
         document.getElementById("statFollowing").textContent = u?.following ?? 0;
         document.getElementById("statFans").textContent = u?.fans ?? 0;
         document.getElementById("statVisitors").textContent = u?.visitors ?? 0;
         document.getElementById("walletCoins").textContent = u?.coins ?? 0;
+      });
+
+      if (activeUserChatsRef) off(activeUserChatsRef);
+      activeUserChatsRef = ref(db, `userChats/${currentUser.uid}`);
+      onValue(activeUserChatsRef, (snap) => {
+        userChatsMap = snap.val() || {};
+        renderDmChips();
       });
 
       await ensureDefaultRooms();
@@ -547,7 +776,9 @@
         }
       );
 
-      listenRoomMessages(currentRoomId);
+      if (chatMode === "room") {
+        listenRoomMessages(currentRoomId);
+      }
     });
   </script>
 </body>
