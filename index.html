@@ -18,144 +18,537 @@
     :root {
       color-scheme: dark;
     }
+    * {
+      box-sizing: border-box;
+    }
     body {
       margin: 0;
       font-family: system-ui, -apple-system, sans-serif;
       background: #0b0f19;
       color: #f3f4f6;
+      padding-bottom: 78px;
     }
     .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 10;
       display: flex;
       justify-content: space-between;
       align-items: center;
       padding: 12px 16px;
+      background: rgba(11, 15, 25, 0.94);
+      backdrop-filter: blur(8px);
       border-bottom: 1px solid #1f2937;
     }
-    .chat-box {
-      padding: 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
+    .view {
+      display: none;
+      padding: 14px 16px;
     }
-    .msg {
+    .view.active {
+      display: block;
+    }
+    .banner {
+      background: linear-gradient(135deg, #2b215a, #17253a);
+      border: 1px solid #334155;
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 14px;
+      font-weight: 700;
+    }
+    .room-card {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
       background: #111827;
       border: 1px solid #1f2937;
-      border-radius: 10px;
-      padding: 10px 12px;
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+      cursor: pointer;
+    }
+    .room-card:active {
+      transform: scale(0.99);
+    }
+    .room-meta {
+      font-size: 12px;
+      color: #9ca3af;
+      margin-top: 4px;
+    }
+    .badge {
+      background: #1f2937;
+      color: #e5e7eb;
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
     }
     .controls {
       display: flex;
+      flex-direction: column;
       gap: 8px;
-      padding: 12px 16px;
+      margin-bottom: 12px;
+    }
+    .row {
+      display: flex;
+      gap: 8px;
     }
     input, button {
-      border-radius: 8px;
+      border-radius: 10px;
       border: 1px solid #374151;
       padding: 10px 12px;
       background: #111827;
       color: #fff;
+      font-family: inherit;
     }
     button {
       cursor: pointer;
+      font-weight: 600;
+    }
+    button.primary {
+      background: #2563eb;
+      border-color: #3b82f6;
+    }
+    .messages {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .bubble {
+      background: #111827;
+      border: 1px solid #1f2937;
+      border-radius: 12px;
+      padding: 10px 12px;
+      max-width: 88%;
+      align-self: flex-end;
+      word-break: break-word;
+    }
+    .bubble.mine {
+      background: #1d3557;
+      border-color: #2b4c7e;
+      align-self: flex-start;
+    }
+    .bubble .meta {
+      font-size: 11px;
+      color: #cbd5e1;
+      opacity: 0.85;
+      margin-bottom: 4px;
+    }
+    .card {
+      background: #111827;
+      border: 1px solid #1f2937;
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      text-align: center;
+      margin-top: 12px;
+    }
+    .stat-box {
+      background: #0b0f19;
+      border: 1px solid #1f2937;
+      border-radius: 12px;
+      padding: 10px 6px;
+    }
+    .quick-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .quick-btn {
+      background: #172033;
+      border: 1px solid #26334d;
+      padding: 12px 8px;
+      font-size: 13px;
+    }
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 20;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      background: #0f141c;
+      border-top: 1px solid #222c3b;
+      padding: 8px 0 env(safe-area-inset-bottom, 8px);
+    }
+    .bottom-nav button {
+      background: none;
+      border: 0;
+      color: #9fb0c7;
+      padding: 6px;
+      font-size: 14px;
+    }
+    .bottom-nav button.active {
+      color: #ffffff;
+      font-weight: 700;
+    }
+    .status-note {
+      font-size: 12px;
+      color: #9ca3af;
+      margin-top: 6px;
     }
   </style>
 </head>
 <body>
   <header class="topbar">
-    <strong>غرفة الدردشة (liyo-chat-demo)</strong>
+    <strong id="topbarTitle">Liyo Chat</strong>
     <button id="blockedBtn" type="button">المحظورون</button>
   </header>
 
-  <main class="controls" style="flex-direction: column;">
-    <input id="nameInput" type="text" placeholder="اسمك" />
-    <div style="display: flex; gap: 8px;">
-      <input id="msgInput" type="text" placeholder="اكتب رسالة..." style="flex: 1;" />
-      <button id="sendBtn" type="button">إرسال</button>
-    </div>
-  </main>
+  <!-- تبويب 1: الغرف -->
+  <section id="view-rooms" class="view active">
+    <div class="banner">Liyo Party Rooms — غرف الدردشة المباشرة</div>
 
-  <section id="messages" class="chat-box"></section>
+    <div class="card">
+      <div class="row">
+        <input id="newRoomInput" type="text" placeholder="اسم غرفة جديدة..." style="flex: 1;" />
+        <button id="createRoomBtn" class="primary" type="button">إنشاء</button>
+      </div>
+      <div id="roomsStatus" class="status-note">جاري تحميل الغرف...</div>
+    </div>
+
+    <div id="rooms-list"></div>
+  </section>
+
+  <!-- تبويب 2: الرسائل -->
+  <section id="view-chat" class="view">
+    <div class="row" style="align-items: center; margin-bottom: 10px;">
+      <button id="backToRoomsBtn" type="button">← الغرف</button>
+      <strong id="currentRoomTitle" style="flex: 1;">غرفة الدردشة العامة</strong>
+      <span id="roomIdBadge" class="badge">general</span>
+    </div>
+
+    <div class="controls">
+      <input id="nameInput" type="text" placeholder="اسمك" maxlength="40" />
+      <div class="row">
+        <input id="msgInput" type="text" placeholder="اكتب رسالة..." maxlength="500" style="flex: 1;" />
+        <button id="sendBtn" class="primary" type="button">إرسال</button>
+      </div>
+    </div>
+
+    <section id="messages" class="messages"></section>
+  </section>
+
+  <!-- تبويب 3: أنا -->
+  <section id="view-profile" class="view">
+    <div class="card">
+      <div id="profileName" style="font-size: 18px; font-weight: 700;">مجهول</div>
+      <div id="profileUid" class="room-meta">ID: جاري الربط...</div>
+
+      <div class="stats-grid">
+        <div class="stat-box"><strong id="statFriends">0</strong><div class="room-meta">أصدقاء</div></div>
+        <div class="stat-box"><strong id="statFollowing">0</strong><div class="room-meta">متابعة</div></div>
+        <div class="stat-box"><strong id="statFans">0</strong><div class="room-meta">مشجعون</div></div>
+        <div class="stat-box"><strong id="statVisitors">0</strong><div class="room-meta">الزوار</div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="room-meta">المحفظة (نقاط تجريبية)</div>
+      <strong id="walletCoins" style="font-size: 20px;">0</strong>
+      <div class="row" style="margin-top: 10px;">
+        <button id="saveProfileBtn" class="primary" type="button" style="flex: 1;">حفظ الاسم في ملفي</button>
+      </div>
+      <div id="profileStatus" class="status-note"></div>
+    </div>
+
+    <div class="quick-grid">
+      <button class="quick-btn" type="button" onclick="alert('المستوى الحالي: 1')">المستوى</button>
+      <button class="quick-btn" type="button" onclick="alert('لا توجد أوسمة بعد')">أوسمتي</button>
+      <button class="quick-btn" type="button" onclick="alert('الحقيبة فارغة')">حقيبتي</button>
+    </div>
+  </section>
+
+  <!-- الشريط السفلي -->
+  <nav class="bottom-nav" aria-label="التنقل الرئيسي">
+    <button type="button" data-tab="rooms" class="active">الغرف</button>
+    <button type="button" data-tab="chat">الرسائل</button>
+    <button type="button" data-tab="profile">أنا</button>
+  </nav>
 
   <script>
     // تسجيل Service Worker بمسار نسبي يطابق GitHub Pages
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
         navigator.serviceWorker
-          .register('./sw.js', { scope: './' })
-          .catch((err) => console.error('SW registration failed:', err));
+          .register("./sw.js", { scope: "./" })
+          .catch((err) => console.error("SW registration failed:", err));
       });
     }
+  </script>
 
-    /* ضع هنا كود غرفة الدردشة الخاص بك إذا كان مدمجاً في ملفك الأصلي */
-  </script> <script type="module">
-  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-  import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-  import { getDatabase, ref, push, onChildAdded } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import {
+      getDatabase,
+      ref,
+      set,
+      push,
+      onValue,
+      onChildAdded,
+      off
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
-  // For Firebase JS SDK v7.20.0 and later, measurementId is optional
-const firebaseConfig = {
-  apiKey: "AIzaSyDFK5-13KZBVZ7fYTBi35EZBBQDPvH68ZQ",
-  authDomain: "liyo-chat-demo.firebaseapp.com",
-  databaseURL: "https://liyo-chat-demo-default-rtdb.firebaseio.com",
-  projectId: "liyo-chat-demo",
-  storageBucket: "liyo-chat-demo.firebasestorage.app",
-  messagingSenderId: "827311891733",
-  appId: "1:827311891733:web:ead14c039a72d7016c751c",
-  measurementId: "G-QE49GS22ZG"
-};
-  
+    const firebaseConfig = {
+      apiKey: "AIzaSyDFK5-13KZBVZ7fYTBi35EZBBQDPvH68ZQ",
+      authDomain: "liyo-chat-demo.firebaseapp.com",
+      databaseURL: "https://liyo-chat-demo-default-rtdb.firebaseio.com",
+      projectId: "liyo-chat-demo",
+      storageBucket: "liyo-chat-demo.firebasestorage.app",
+      messagingSenderId: "827311891733",
+      appId: "1:827311891733:web:ead14c039a72d7016c751c",
+      measurementId: "G-QE49GS22ZG"
+    };
 
-  const app = initializeApp(firebaseConfig);
-  const auth = getAuth(app);
-  const db = getDatabase(app);
-  const messagesRef = ref(db, "messages");
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getDatabase(app);
 
-  const nameInput = document.getElementById("nameInput");
-  const msgInput = document.getElementById("msgInput");
-  const sendBtn = document.getElementById("sendBtn");
-  const chatBox = document.getElementById("messages");
+    const roomsRootRef = ref(db, "rooms");
+    const defaultRooms = [
+      { id: "general", title: "غرفة الدردشة العامة", online: 1 },
+      { id: "party", title: "غرفة السهرة والترحيب", online: 1 }
+    ];
 
-  signInAnonymously(auth).catch((err) => {
-    console.error("Auth error:", err);
-  });
+    const roomsListEl = document.getElementById("rooms-list");
+    const roomsStatusEl = document.getElementById("roomsStatus");
+    const newRoomInput = document.getElementById("newRoomInput");
+    const createRoomBtn = document.getElementById("createRoomBtn");
 
-  sendBtn?.addEventListener("click", async () => {
-    const uid = auth.currentUser?.uid;
-    const text = (msgInput?.value || "").trim();
-    const user = (nameInput?.value || "مجهول").trim();
+    const currentRoomTitleEl = document.getElementById("currentRoomTitle");
+    const roomIdBadgeEl = document.getElementById("roomIdBadge");
+    const backToRoomsBtn = document.getElementById("backToRoomsBtn");
 
-    if (!uid) {
-      alert("جاري تسجيل الدخول، حاول بعد ثانية");
-      return;
+    const nameInput = document.getElementById("nameInput");
+    const msgInput = document.getElementById("msgInput");
+    const sendBtn = document.getElementById("sendBtn");
+    const chatBox = document.getElementById("messages");
+
+    const profileNameEl = document.getElementById("profileName");
+    const profileUidEl = document.getElementById("profileUid");
+    const saveProfileBtn = document.getElementById("saveProfileBtn");
+    const profileStatusEl = document.getElementById("profileStatus");
+    const blockedBtn = document.getElementById("blockedBtn");
+
+    let currentRoomId = "general";
+    let activeMessagesRef = null;
+    let activeUserRef = null;
+    let currentUserUid = null;
+
+    function switchTab(tab) {
+      document.querySelectorAll(".view").forEach((v) => v.classList.remove("active"));
+      document.querySelectorAll(".bottom-nav button").forEach((b) => b.classList.remove("active"));
+      document.getElementById(`view-${tab}`)?.classList.add("active");
+      document.querySelector(`.bottom-nav button[data-tab="${tab}"]`)?.classList.add("active");
     }
-    if (!text || text.length > 500) return;
 
-    try {
-      await push(messagesRef, {
-        user,
-        text,
-        time: Date.now(),
-        uid
-      });
-      if (msgInput) msgInput.value = "";
-    } catch (err) {
-      console.error("Send error:", err);
-      alert("تعذر الإرسال، تحقق من الصلاحيات أو الاتصال");
-    }
-  });
-
-  onAuthStateChanged(auth, (currentUser) => {
-    if (!currentUser || !chatBox) return;
-    onChildAdded(messagesRef, (snap) => {
-      const m = snap.val();
-      if (!m) return;
-      const item = document.createElement("div");
-      item.textContent = `${m.user}: ${m.text}`;
-      chatBox.appendChild(item);
-      chatBox.scrollTop = chatBox.scrollHeight;
+    document.querySelectorAll(".bottom-nav button").forEach((btn) => {
+      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
     });
-  });
-</script>
 
+    backToRoomsBtn?.addEventListener("click", () => switchTab("rooms"));
+    blockedBtn?.addEventListener("click", () => alert("قائمة المحظورين فارغة حالياً"));
+
+    function renderRoomsList(roomsMap) {
+      const entries = [];
+      const seen = new Set();
+
+      if (roomsMap && typeof roomsMap === "object") {
+        for (const [id, data] of Object.entries(roomsMap)) {
+          entries.push({
+            id,
+            title: data?.title || id,
+            online: Number(data?.online || 1)
+          });
+          seen.add(id);
+        }
+      }
+
+      for (const r of defaultRooms) {
+        if (!seen.has(r.id)) entries.push(r);
+      }
+
+      roomsListEl.innerHTML = "";
+      entries.forEach((room) => {
+        const card = document.createElement("div");
+        card.className = "room-card";
+        card.innerHTML = `
+          <div>
+            <strong>${escapeHtml(room.title)}</strong>
+            <div class="room-meta">ID: ${escapeHtml(room.id)}</div>
+          </div>
+          <span class="badge">${room.online} متصل</span>
+        `;
+        card.addEventListener("click", () => openRoom(room.id, room.title));
+        roomsListEl.appendChild(card);
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function listenRoomMessages(roomId) {
+      if (activeMessagesRef) {
+        off(activeMessagesRef);
+      }
+      chatBox.innerHTML = "";
+      activeMessagesRef = ref(db, `rooms/${roomId}/messages`);
+
+      onChildAdded(activeMessagesRef, (snap) => {
+        const m = snap.val();
+        if (!m) return;
+        const item = document.createElement("div");
+        const isMine = currentUserUid && m.uid === currentUserUid;
+        item.className = isMine ? "bubble mine" : "bubble";
+
+        const meta = document.createElement("div");
+        meta.className = "meta";
+        meta.textContent = m.user || "مجهول";
+
+        const body = document.createElement("div");
+        body.textContent = m.text || "";
+
+        item.appendChild(meta);
+        item.appendChild(body);
+        chatBox.appendChild(item);
+        chatBox.scrollTop = chatBox.scrollHeight;
+      });
+    }
+
+    function openRoom(roomId, title) {
+      currentRoomId = roomId;
+      currentRoomTitleEl.textContent = title || roomId;
+      roomIdBadgeEl.textContent = roomId;
+      switchTab("chat");
+      if (currentUserUid) {
+        listenRoomMessages(currentRoomId);
+      }
+    }
+
+    async function ensureDefaultRooms() {
+      for (const room of defaultRooms) {
+        try {
+          await set(ref(db, `rooms/${room.id}/title`), room.title);
+        } catch {
+          // إذا كانت القواعد تمنع الكتابة قبل التحديث، نكتفي بالقراءة
+        }
+      }
+    }
+
+    createRoomBtn?.addEventListener("click", async () => {
+      const title = (newRoomInput?.value || "").trim();
+      if (!title) return;
+      if (!currentUserUid) {
+        alert("جاري تسجيل الدخول، حاول بعد ثانية");
+        return;
+      }
+      const id = `room_${Date.now().toString(36)}`;
+      try {
+        await set(ref(db, `rooms/${id}`), {
+          title,
+          createdBy: currentUserUid,
+          createdAt: Date.now(),
+          online: 1
+        });
+        newRoomInput.value = "";
+        openRoom(id, title);
+      } catch (err) {
+        console.error("Create room error:", err);
+        alert("تعذر إنشاء الغرفة، تحقق من قواعد Firebase");
+      }
+    });
+
+    sendBtn?.addEventListener("click", async () => {
+      const uid = auth.currentUser?.uid;
+      const text = (msgInput?.value || "").trim();
+      const user = (nameInput?.value || "مجهول").trim();
+
+      if (!uid) {
+        alert("جاري تسجيل الدخول، حاول بعد ثانية");
+        return;
+      }
+      if (!text || text.length > 500) return;
+
+      try {
+        await push(ref(db, `rooms/${currentRoomId}/messages`), {
+          user,
+          text,
+          time: Date.now(),
+          uid
+        });
+        if (msgInput) msgInput.value = "";
+      } catch (err) {
+        console.error("Send error:", err);
+        alert("تعذر الإرسال، تحقق من الصلاحيات أو الاتصال");
+      }
+    });
+
+    saveProfileBtn?.addEventListener("click", async () => {
+      if (!currentUserUid) return;
+      const displayName = (nameInput?.value || "مجهول").trim() || "مجهول";
+      try {
+        await set(ref(db, `users/${currentUserUid}/name`), displayName);
+        profileNameEl.textContent = displayName;
+        profileStatusEl.textContent = "تم حفظ الاسم";
+      } catch (err) {
+        console.error("Profile save error:", err);
+        profileStatusEl.textContent = "تعذر الحفظ، تحقق من القواعد";
+      }
+    });
+
+    signInAnonymously(auth).catch((err) => {
+      console.error("Auth error:", err);
+      roomsStatusEl.textContent = "تعذر تسجيل الدخول المجهول";
+    });
+
+    onAuthStateChanged(auth, async (currentUser) => {
+      if (!currentUser) return;
+      currentUserUid = currentUser.uid;
+      profileUidEl.textContent = `ID: ${currentUser.uid}`;
+
+      if (activeUserRef) off(activeUserRef);
+      activeUserRef = ref(db, `users/${currentUser.uid}`);
+      onValue(activeUserRef, (snap) => {
+        const u = snap.val();
+        if (u?.name) {
+          profileNameEl.textContent = u.name;
+          if (nameInput && !nameInput.value) nameInput.value = u.name;
+        }
+        document.getElementById("statFriends").textContent = u?.friends ?? 0;
+        document.getElementById("statFollowing").textContent = u?.following ?? 0;
+        document.getElementById("statFans").textContent = u?.fans ?? 0;
+        document.getElementById("statVisitors").textContent = u?.visitors ?? 0;
+        document.getElementById("walletCoins").textContent = u?.coins ?? 0;
+      });
+
+      await ensureDefaultRooms();
+
+      onValue(
+        roomsRootRef,
+        (snap) => {
+          roomsStatusEl.textContent = "متصل بقاعدة الغرف";
+          renderRoomsList(snap.val());
+        },
+        (err) => {
+          console.error("Rooms read error:", err);
+          roomsStatusEl.textContent = "تعذر قراءة الغرف (راجع Rules)";
+          renderRoomsList(null);
+        }
+      );
+
+      listenRoomMessages(currentRoomId);
+    });
+  </script>
 </body>
 </html>
