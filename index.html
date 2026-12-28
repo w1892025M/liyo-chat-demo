@@ -17,6 +17,31 @@
   <style>
     :root {
       color-scheme: dark;
+      --bg: #0b0f19;
+      --surface: #111827;
+      --surface-2: #172033;
+      --border: #1f2937;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --accent: #2563eb;
+      --accent-border: #3b82f6;
+      --mine-bg: #1d3557;
+      --mine-border: #2b4c7e;
+      --banner-bg: linear-gradient(135deg, #2b215a, #17253a);
+      --danger: #dc2626;
+    }
+    body.theme-red {
+      --bg: #19070b;
+      --surface: #260b12;
+      --surface-2: #38101a;
+      --border: #561827;
+      --text: #fff1f2;
+      --muted: #fda4af;
+      --accent: #e11d48;
+      --accent-border: #fb7185;
+      --mine-bg: #4c0d1d;
+      --mine-border: #881337;
+      --banner-bg: linear-gradient(135deg, #7f1d1d, #3b0a14);
     }
     * {
       box-sizing: border-box;
@@ -24,9 +49,9 @@
     body {
       margin: 0;
       font-family: system-ui, -apple-system, sans-serif;
-      background: #0b0f19;
-      color: #f3f4f6;
-      padding-bottom: 78px;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 84px;
     }
     .topbar {
       position: sticky;
@@ -35,10 +60,11 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 8px;
       padding: 12px 16px;
-      background: rgba(11, 15, 25, 0.94);
+      background: color-mix(in srgb, var(--bg) 92%, transparent);
       backdrop-filter: blur(8px);
-      border-bottom: 1px solid #1f2937;
+      border-bottom: 1px solid var(--border);
     }
     .view {
       display: none;
@@ -48,8 +74,8 @@
       display: block;
     }
     .banner {
-      background: linear-gradient(135deg, #2b215a, #17253a);
-      border: 1px solid #334155;
+      background: var(--banner-bg);
+      border: 1px solid var(--border);
       border-radius: 16px;
       padding: 16px;
       margin-bottom: 14px;
@@ -60,41 +86,36 @@
       align-items: center;
       gap: 10px;
     }
-    .banner:active {
-      transform: scale(0.99);
-    }
     .banner-sub {
       font-size: 12px;
       font-weight: 400;
-      color: #cbd5e1;
+      opacity: 0.9;
       margin-top: 4px;
     }
     .room-card {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      background: #111827;
-      border: 1px solid #1f2937;
+      background: var(--surface);
+      border: 1px solid var(--border);
       border-radius: 14px;
       padding: 12px 14px;
       margin-bottom: 10px;
       cursor: pointer;
     }
-    .room-card:active {
-      transform: scale(0.99);
-    }
     .room-meta {
       font-size: 12px;
-      color: #9ca3af;
+      color: var(--muted);
       margin-top: 4px;
     }
     .badge {
-      background: #1f2937;
-      color: #e5e7eb;
+      background: var(--surface-2);
+      color: var(--text);
       font-size: 12px;
       padding: 4px 10px;
       border-radius: 999px;
       white-space: nowrap;
+      border: 1px solid var(--border);
     }
     .controls {
       display: flex;
@@ -105,13 +126,14 @@
     .row {
       display: flex;
       gap: 8px;
+      flex-wrap: wrap;
     }
     input, button {
       border-radius: 10px;
-      border: 1px solid #374151;
+      border: 1px solid var(--border);
       padding: 10px 12px;
-      background: #111827;
-      color: #fff;
+      background: var(--surface);
+      color: var(--text);
       font-family: inherit;
     }
     button {
@@ -119,15 +141,20 @@
       font-weight: 600;
     }
     button.primary {
-      background: #2563eb;
-      border-color: #3b82f6;
+      background: var(--accent);
+      border-color: var(--accent-border);
+      color: #fff;
+    }
+    button.danger {
+      background: color-mix(in srgb, var(--danger) 22%, var(--surface));
+      border-color: var(--danger);
+      color: #fecdd3;
     }
     button.mini-btn {
       padding: 2px 8px;
       font-size: 11px;
       border-radius: 999px;
-      background: #1e293b;
-      border-color: #334155;
+      background: var(--surface-2);
     }
     .messages {
       display: flex;
@@ -135,8 +162,8 @@
       gap: 8px;
     }
     .bubble {
-      background: #111827;
-      border: 1px solid #1f2937;
+      background: var(--surface);
+      border: 1px solid var(--border);
       border-radius: 12px;
       padding: 10px 12px;
       max-width: 82%;
@@ -145,23 +172,26 @@
       word-break: break-word;
     }
     .bubble.mine {
-      background: #1d3557;
-      border-color: #2b4c7e;
+      background: var(--mine-bg);
+      border-color: var(--mine-border);
       align-self: flex-end;
     }
     .bubble .meta {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
       font-size: 11px;
-      color: #cbd5e1;
-      opacity: 0.9;
+      color: var(--muted);
       margin-bottom: 4px;
     }
+    .meta-actions {
+      display: flex;
+      gap: 4px;
+    }
     .card {
-      background: #111827;
-      border: 1px solid #1f2937;
+      background: var(--surface);
+      border: 1px solid var(--border);
       border-radius: 16px;
       padding: 14px;
       margin-bottom: 12px;
@@ -174,8 +204,8 @@
       margin-top: 12px;
     }
     .stat-box {
-      background: #0b0f19;
-      border: 1px solid #1f2937;
+      background: var(--bg);
+      border: 1px solid var(--border);
       border-radius: 12px;
       padding: 10px 6px;
     }
@@ -183,10 +213,11 @@
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 8px;
+      margin-bottom: 12px;
     }
     .quick-btn {
-      background: #172033;
-      border: 1px solid #26334d;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
       padding: 12px 8px;
       font-size: 13px;
     }
@@ -198,17 +229,49 @@
       margin-bottom: 10px;
     }
     .dm-chip {
-      background: #172033;
-      border: 1px solid #2b3a55;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
       border-radius: 999px;
       padding: 6px 12px;
       font-size: 12px;
       white-space: nowrap;
-      cursor: pointer;
     }
     .dm-chip.active {
-      background: #2563eb;
-      border-color: #3b82f6;
+      background: var(--accent);
+      border-color: var(--accent-border);
+      color: #fff;
+    }
+    .setting-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .setting-item:last-child {
+      border-bottom: 0;
+    }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      background: rgba(0, 0, 0, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open {
+      display: flex;
+    }
+    .modal-box {
+      width: 100%;
+      max-width: 420px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
     }
     .bottom-nav {
       position: fixed;
@@ -218,24 +281,24 @@
       z-index: 20;
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      background: #0f141c;
-      border-top: 1px solid #222c3b;
+      background: var(--bg);
+      border-top: 1px solid var(--border);
       padding: 8px 0 env(safe-area-inset-bottom, 8px);
     }
     .bottom-nav button {
       background: none;
       border: 0;
-      color: #9fb0c7;
+      color: var(--muted);
       padding: 6px;
       font-size: 14px;
     }
     .bottom-nav button.active {
-      color: #ffffff;
+      color: var(--text);
       font-weight: 700;
     }
     .status-note {
       font-size: 12px;
-      color: #9ca3af;
+      color: var(--muted);
       margin-top: 6px;
     }
   </style>
@@ -243,7 +306,10 @@
 <body>
   <header class="topbar">
     <strong id="topbarTitle">Liyo Chat</strong>
-    <button id="blockedBtn" type="button">المحظورون</button>
+    <div class="row">
+      <button id="blockedBtn" type="button">المحظورون</button>
+      <button id="openSettingsBtn" type="button">الإعدادات</button>
+    </div>
   </header>
 
   <!-- تبويب 1: الغرف -->
@@ -267,7 +333,7 @@
     <div id="rooms-list"></div>
   </section>
 
-  <!-- تبويب 2: الرسائل (عامة + خاصة) -->
+  <!-- تبويب 2: الرسائل -->
   <section id="view-chat" class="view">
     <div class="row" style="align-items: center; margin-bottom: 10px;">
       <button id="backToRoomsBtn" type="button">← الغرف</button>
@@ -291,7 +357,10 @@
   <!-- تبويب 3: أنا -->
   <section id="view-profile" class="view">
     <div class="card">
-      <div id="profileName" style="font-size: 18px; font-weight: 700;">مجهول</div>
+      <div class="row" style="justify-content: space-between; align-items: center;">
+        <strong id="profileName" style="font-size: 18px;">مجهول</strong>
+        <span id="premiumBadge" class="badge">عادي</span>
+      </div>
       <div id="profileUid" class="room-meta">ID: جاري الربط...</div>
 
       <div class="stats-grid">
@@ -303,8 +372,11 @@
     </div>
 
     <div class="card">
-      <div class="room-meta">المحفظة (نقاط تجريبية)</div>
-      <strong id="walletCoins" style="font-size: 20px;">0</strong>
+      <div class="room-meta">المحفظة (عملات تجريبية)</div>
+      <div class="row" style="justify-content: space-between; align-items: center; margin-top: 4px;">
+        <strong id="walletCoins" style="font-size: 20px;">0</strong>
+        <button id="claimDailyCoinsBtn" type="button">مكافأة يومية (+50)</button>
+      </div>
 
       <input
         id="profileNameInput"
@@ -320,12 +392,33 @@
       <div id="profileStatus" class="status-note"></div>
     </div>
 
+    <div class="card">
+      <div class="row" style="justify-content: space-between; align-items: center;">
+        <div>
+          <strong>تفعيل Premium</strong>
+          <div class="room-meta">يتطلب ربط بوابة دفع/Webhook للتحقق الفعلي من الدفع</div>
+        </div>
+        <button id="openPremiumBtn" class="primary" type="button">الخطط</button>
+      </div>
+    </div>
+
     <div class="quick-grid">
       <button class="quick-btn" type="button" onclick="alert('المستوى الحالي: 1')">المستوى</button>
       <button class="quick-btn" type="button" onclick="alert('لا توجد أوسمة بعد')">أوسمتي</button>
       <button class="quick-btn" type="button" onclick="alert('الحقيبة فارغة')">حقيبتي</button>
     </div>
   </section>
+
+  <!-- نافذة الإعدادات / المحظورون / Premium -->
+  <div id="modalBackdrop" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <div class="row" style="justify-content: space-between; align-items: center; margin-bottom: 12px;">
+        <strong id="modalTitle">الإعدادات</strong>
+        <button id="closeModalBtn" type="button">إغلاق</button>
+      </div>
+      <div id="modalBody"></div>
+    </div>
+  </div>
 
   <!-- الشريط السفلي -->
   <nav class="bottom-nav" aria-label="التنقل الرئيسي">
@@ -346,13 +439,19 @@
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import {
+      getAuth,
+      signInAnonymously,
+      signOut,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     import {
       getDatabase,
       ref,
       set,
       update,
       push,
+      remove,
       onValue,
       onChildAdded,
       off
@@ -374,6 +473,10 @@
     const db = getDatabase(app);
 
     const STORAGE_NAME_KEY = "liyo_user_name";
+    const STORAGE_THEME_KEY = "liyo_theme";
+    const STORAGE_SOUND_KEY = "liyo_sound_enabled";
+    const STORAGE_DAILY_KEY = "liyo_last_daily_claim";
+
     const roomsRootRef = ref(db, "rooms");
     const defaultRooms = [
       { id: "live_party", title: "البث المباشر — Liyo Party", online: 1 },
@@ -400,27 +503,82 @@
 
     const profileNameEl = document.getElementById("profileName");
     const profileUidEl = document.getElementById("profileUid");
+    const premiumBadgeEl = document.getElementById("premiumBadge");
+    const walletCoinsEl = document.getElementById("walletCoins");
+    const claimDailyCoinsBtn = document.getElementById("claimDailyCoinsBtn");
     const saveProfileBtn = document.getElementById("saveProfileBtn");
     const profileStatusEl = document.getElementById("profileStatus");
-    const blockedBtn = document.getElementById("blockedBtn");
 
-    let chatMode = "room"; // "room" | "dm"
+    const blockedBtn = document.getElementById("blockedBtn");
+    const openSettingsBtn = document.getElementById("openSettingsBtn");
+    const openPremiumBtn = document.getElementById("openPremiumBtn");
+    const modalBackdrop = document.getElementById("modalBackdrop");
+    const modalTitleEl = document.getElementById("modalTitle");
+    const modalBodyEl = document.getElementById("modalBody");
+    const closeModalBtn = document.getElementById("closeModalBtn");
+
+    let chatMode = "room";
     let currentRoomId = "general";
     let activeDmChatId = null;
     let activeDmTarget = null;
     let activeChatRef = null;
     let activeUserRef = null;
     let activeUserChatsRef = null;
+    let activeBlockedRef = null;
     let currentUserUid = null;
+    let currentUserData = {};
     let userChatsMap = {};
+    let blockedMap = {};
+    let soundEnabled = localStorage.getItem(STORAGE_SOUND_KEY) !== "false";
+    let isInitialLoad = true;
+
+    function applyTheme(theme) {
+      const isRed = theme === "red";
+      document.body.classList.toggle("theme-red", isRed);
+      localStorage.setItem(STORAGE_THEME_KEY, isRed ? "red" : "dark");
+      const metaTheme = document.querySelector('meta[name="theme-color"]');
+      if (metaTheme) metaTheme.setAttribute("content", isRed ? "#19070b" : "#0b0f19");
+    }
+    applyTheme(localStorage.getItem(STORAGE_THEME_KEY) || "dark");
+
+    function playMessageTone() {
+      if (!soundEnabled) return;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.value = 740;
+        gain.gain.value = 0.04;
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.11);
+      } catch {}
+    }
+
+    function openModal(title, html) {
+      modalTitleEl.textContent = title;
+      modalBodyEl.innerHTML = html;
+      modalBackdrop.classList.add("open");
+    }
+    function closeModal() {
+      modalBackdrop.classList.remove("open");
+    }
+    closeModalBtn?.addEventListener("click", closeModal);
+    modalBackdrop?.addEventListener("click", (e) => {
+      if (e.target === modalBackdrop) closeModal();
+    });
 
     function getCurrentName() {
-      const typed =
+      return (
         (profileNameInput?.value || "").trim() ||
         (nameInput?.value || "").trim() ||
         localStorage.getItem(STORAGE_NAME_KEY) ||
-        "مجهول";
-      return typed;
+        "مجهول"
+      );
     }
 
     function syncNameUI(name) {
@@ -452,7 +610,6 @@
     });
 
     backToRoomsBtn?.addEventListener("click", () => switchTab("rooms"));
-    blockedBtn?.addEventListener("click", () => alert("قائمة المحظورين فارغة حالياً"));
 
     livePartyBanner?.addEventListener("click", async () => {
       if (currentUserUid) {
@@ -477,22 +634,15 @@
     function renderRoomsList(roomsMap) {
       const entries = [];
       const seen = new Set();
-
       if (roomsMap && typeof roomsMap === "object") {
         for (const [id, data] of Object.entries(roomsMap)) {
-          entries.push({
-            id,
-            title: data?.title || id,
-            online: Number(data?.online || 1)
-          });
+          entries.push({ id, title: data?.title || id, online: Number(data?.online || 1) });
           seen.add(id);
         }
       }
-
       for (const r of defaultRooms) {
         if (!seen.has(r.id)) entries.push(r);
       }
-
       roomsListEl.innerHTML = "";
       entries.forEach((room) => {
         const card = document.createElement("div");
@@ -513,8 +663,8 @@
       const entries = Object.entries(userChatsMap || {}).sort(
         (a, b) => (b[1]?.updatedAt || 0) - (a[1]?.updatedAt || 0)
       );
-
       dmChipsEl.innerHTML = "";
+
       const roomChip = document.createElement("button");
       roomChip.type = "button";
       roomChip.className = `dm-chip ${chatMode === "room" ? "active" : ""}`;
@@ -523,6 +673,7 @@
       dmChipsEl.appendChild(roomChip);
 
       entries.forEach(([chatId, info]) => {
+        if (info?.withUid && blockedMap[info.withUid]) return;
         const chip = document.createElement("button");
         chip.type = "button";
         chip.className = `dm-chip ${chatMode === "dm" && activeDmChatId === chatId ? "active" : ""}`;
@@ -532,7 +683,23 @@
       });
     }
 
+    async function blockUser(targetUid, targetName) {
+      if (!currentUserUid || !targetUid || currentUserUid === targetUid) return;
+      try {
+        await set(ref(db, `users/${currentUserUid}/blocked/${targetUid}`), {
+          name: targetName || "مستخدم",
+          blockedAt: Date.now()
+        });
+        alert(`تم حظر ${targetName || "المستخدم"}`);
+        if (chatMode === "room") listenRoomMessages(currentRoomId);
+      } catch {
+        alert("تعذر الحظر، راجع قواعد Firebase");
+      }
+    }
+
     function appendMessageBubble(m, showPrivateBtn) {
+      if (m?.uid && blockedMap[m.uid]) return;
+
       const item = document.createElement("div");
       const isMine = currentUserUid && m.uid === currentUserUid;
       item.className = isMine ? "bubble mine" : "bubble";
@@ -545,12 +712,24 @@
       meta.appendChild(senderSpan);
 
       if (showPrivateBtn && m.uid && m.uid !== currentUserUid) {
+        const actions = document.createElement("div");
+        actions.className = "meta-actions";
+
         const dmBtn = document.createElement("button");
         dmBtn.type = "button";
         dmBtn.className = "mini-btn";
         dmBtn.textContent = "خاص";
         dmBtn.addEventListener("click", () => openPrivateChat(m.uid, m.user || "مجهول"));
-        meta.appendChild(dmBtn);
+
+        const blkBtn = document.createElement("button");
+        blkBtn.type = "button";
+        blkBtn.className = "mini-btn";
+        blkBtn.textContent = "حظر";
+        blkBtn.addEventListener("click", () => blockUser(m.uid, m.user || "مجهول"));
+
+        actions.appendChild(dmBtn);
+        actions.appendChild(blkBtn);
+        meta.appendChild(actions);
       }
 
       const body = document.createElement("div");
@@ -560,17 +739,21 @@
       item.appendChild(body);
       chatBox.appendChild(item);
       chatBox.scrollTop = chatBox.scrollHeight;
+
+      if (!isMine && !isInitialLoad) playMessageTone();
     }
 
     function listenRoomMessages(roomId) {
       if (activeChatRef) off(activeChatRef);
       chatBox.innerHTML = "";
+      isInitialLoad = true;
       activeChatRef = ref(db, `rooms/${roomId}/messages`);
 
       onChildAdded(activeChatRef, (snap) => {
         const m = snap.val();
         if (m) appendMessageBubble(m, true);
       });
+      setTimeout(() => { isInitialLoad = false; }, 600);
     }
 
     function makeChatId(uidA, uidB) {
@@ -579,6 +762,10 @@
 
     async function openPrivateChat(targetUid, targetName = "مستخدم") {
       if (!currentUserUid || !targetUid || currentUserUid === targetUid) return;
+      if (blockedMap[targetUid]) {
+        alert("هذا المستخدم محظور لديك.");
+        return;
+      }
 
       chatMode = "dm";
       activeDmTarget = { uid: targetUid, name: targetName };
@@ -610,6 +797,7 @@
 
       if (activeChatRef) off(activeChatRef);
       chatBox.innerHTML = "";
+      isInitialLoad = true;
       activeChatRef = ref(db, `directChats/${activeDmChatId}/messages`);
 
       onChildAdded(
@@ -623,6 +811,7 @@
           chatBox.innerHTML = `<div class="status-note">تعذر فتح الرسائل الخاصة (راجع Rules)</div>`;
         }
       );
+      setTimeout(() => { isInitialLoad = false; }, 600);
     }
 
     function openRoom(roomId, title) {
@@ -633,9 +822,7 @@
       roomIdBadgeEl.textContent = roomId;
       renderDmChips();
       switchTab("chat");
-      if (currentUserUid) {
-        listenRoomMessages(currentRoomId);
-      }
+      if (currentUserUid) listenRoomMessages(currentRoomId);
     }
 
     async function ensureDefaultRooms() {
@@ -648,11 +835,7 @@
 
     createRoomBtn?.addEventListener("click", async () => {
       const title = (newRoomInput?.value || "").trim();
-      if (!title) return;
-      if (!currentUserUid) {
-        alert("جاري تسجيل الدخول، حاول بعد ثانية");
-        return;
-      }
+      if (!title || !currentUserUid) return;
       const id = `room_${Date.now().toString(36)}`;
       try {
         await set(ref(db, `rooms/${id}`), {
@@ -663,8 +846,7 @@
         });
         newRoomInput.value = "";
         openRoom(id, title);
-      } catch (err) {
-        console.error("Create room error:", err);
+      } catch {
         alert("تعذر إنشاء الغرفة، تحقق من قواعد Firebase");
       }
     });
@@ -673,12 +855,7 @@
       const uid = auth.currentUser?.uid;
       const text = (msgInput?.value || "").trim();
       const user = getCurrentName();
-
-      if (!uid) {
-        alert("جاري تسجيل الدخول، حاول بعد ثانية");
-        return;
-      }
-      if (!text || text.length > 500) return;
+      if (!uid || !text || text.length > 500) return;
 
       try {
         if (chatMode === "dm" && activeDmChatId) {
@@ -688,13 +865,6 @@
             time: Date.now(),
             uid
           });
-          const now = Date.now();
-          if (activeDmTarget?.uid) {
-            await Promise.all([
-              update(ref(db, `userChats/${uid}/${activeDmChatId}`), { updatedAt: now }),
-              update(ref(db, `userChats/${activeDmTarget.uid}/${activeDmChatId}`), { updatedAt: now })
-            ]).catch(() => {});
-          }
         } else {
           await push(ref(db, `rooms/${currentRoomId}/messages`), {
             user,
@@ -704,8 +874,7 @@
           });
         }
         if (msgInput) msgInput.value = "";
-      } catch (err) {
-        console.error("Send error:", err);
+      } catch {
         alert("تعذر الإرسال، تحقق من الصلاحيات أو الاتصال");
       }
     });
@@ -714,21 +883,147 @@
       const displayName = getCurrentName() || "مجهول";
       localStorage.setItem(STORAGE_NAME_KEY, displayName);
       syncNameUI(displayName);
-
-      if (!currentUserUid) {
-        profileStatusEl.textContent = "تم حفظ الاسم محلياً";
-        return;
-      }
+      if (!currentUserUid) return;
       try {
         await update(ref(db, `users/${currentUserUid}`), {
           name: displayName,
           updatedAt: Date.now()
         });
         profileStatusEl.textContent = "تم حفظ الاسم";
-      } catch (err) {
-        console.error("Profile save error:", err);
+      } catch {
         profileStatusEl.textContent = "تعذر الحفظ، تحقق من القواعد";
       }
+    });
+
+    claimDailyCoinsBtn?.addEventListener("click", async () => {
+      if (!currentUserUid) return;
+      const today = new Date().toISOString().slice(0, 10);
+      if (localStorage.getItem(STORAGE_DAILY_KEY) === today) {
+        alert("لقد استلمت مكافأة اليوم بالفعل.");
+        return;
+      }
+      const nextCoins = Number(currentUserData?.coins || 0) + 50;
+      try {
+        await update(ref(db, `users/${currentUserUid}`), { coins: nextCoins });
+        localStorage.setItem(STORAGE_DAILY_KEY, today);
+        alert("تمت إضافة 50 عملة تجريبية.");
+      } catch {
+        alert("تعذر تحديث العملات (قد تكون محمية في Rules).");
+      }
+    });
+
+    openPremiumBtn?.addEventListener("click", () => {
+      openModal(
+        "ترقية Premium",
+        `
+          <p class="room-meta">
+            التفعيل الحقيقي للدفع يجب أن يتم عبر بوابة دفع + Webhook يحدّث <code>users/{uid}/isPremium</code> من الخادم لمنع التلاعب.
+          </p>
+          <div class="card">
+            <strong>باقة Liyo VIP الشهرية</strong>
+            <div class="room-meta">شارة VIP + أولوية في الغرف + تخصيص إضافي</div>
+          </div>
+          <button id="demoPremiumBtn" class="primary" type="button" style="width:100%;">معاينة شارة VIP محلياً (تجريبي)</button>
+        `
+      );
+      document.getElementById("demoPremiumBtn")?.addEventListener("click", () => {
+        premiumBadgeEl.textContent = "VIP (معاينة)";
+        closeModal();
+      });
+    });
+
+    blockedBtn?.addEventListener("click", () => {
+      const list = Object.entries(blockedMap || {});
+      const rows = list.length
+        ? list.map(([uid, info]) => `
+            <div class="setting-item">
+              <span>${escapeHtml(info?.name || uid)}</span>
+              <button type="button" data-unblock="${escapeHtml(uid)}">إلغاء الحظر</button>
+            </div>
+          `).join("")
+        : `<div class="room-meta">قائمة المحظورين فارغة حالياً</div>`;
+
+      openModal("المحظورون", rows);
+      modalBodyEl.querySelectorAll("[data-unblock]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const targetUid = btn.dataset.unblock;
+          if (!currentUserUid || !targetUid) return;
+          await remove(ref(db, `users/${currentUserUid}/blocked/${targetUid}`));
+          closeModal();
+          if (chatMode === "room") listenRoomMessages(currentRoomId);
+        });
+      });
+    });
+
+    openSettingsBtn?.addEventListener("click", () => {
+      const isRed = document.body.classList.contains("theme-red");
+      openModal(
+        "الإعدادات",
+        `
+          <div class="setting-item">
+            <div>
+              <strong>الثيم الأحمر</strong>
+              <div class="room-meta">تبديل خلفية التطبيق إلى الأحمر</div>
+            </div>
+            <button id="toggleRedThemeBtn" type="button">${isRed ? "الداكن" : "تفعيل الأحمر"}</button>
+          </div>
+          <div class="setting-item">
+            <div>
+              <strong>صوت الرسائل</strong>
+              <div class="room-meta">تنبيه صوتي عند وصول رسالة</div>
+            </div>
+            <button id="toggleSoundBtn" type="button">${soundEnabled ? "إيقاف" : "تشغيل"}</button>
+          </div>
+          <div class="setting-item">
+            <div>
+              <strong>تسجيل الخروج</strong>
+              <div class="room-meta">إنهاء الجلسة الحالية وفتح جلسة جديدة</div>
+            </div>
+            <button id="logoutBtn" type="button">خروج</button>
+          </div>
+          <div class="setting-item">
+            <div>
+              <strong>حذف الحساب والبيانات</strong>
+              <div class="room-meta">مسح بياناتك من قاعدة البيانات والمتصفح</div>
+            </div>
+            <button id="deleteAccountBtn" class="danger" type="button">حذف</button>
+          </div>
+        `
+      );
+
+      document.getElementById("toggleRedThemeBtn")?.addEventListener("click", () => {
+        applyTheme(document.body.classList.contains("theme-red") ? "dark" : "red");
+        closeModal();
+      });
+
+      document.getElementById("toggleSoundBtn")?.addEventListener("click", () => {
+        soundEnabled = !soundEnabled;
+        localStorage.setItem(STORAGE_SOUND_KEY, String(soundEnabled));
+        closeModal();
+      });
+
+      document.getElementById("logoutBtn")?.addEventListener("click", async () => {
+        await signOut(auth);
+        closeModal();
+        await signInAnonymously(auth);
+      });
+
+      document.getElementById("deleteAccountBtn")?.addEventListener("click", async () => {
+        if (!currentUserUid) return;
+        const ok = confirm("هل أنت متأكد من حذف بيانات حسابك نهائياً؟");
+        if (!ok) return;
+        try {
+          await Promise.all([
+            remove(ref(db, `users/${currentUserUid}`)),
+            remove(ref(db, `userChats/${currentUserUid}`))
+          ]);
+        } catch {}
+        localStorage.removeItem(STORAGE_NAME_KEY);
+        localStorage.removeItem(STORAGE_DAILY_KEY);
+        await signOut(auth);
+        closeModal();
+        await signInAnonymously(auth);
+      });
     });
 
     signInAnonymously(auth).catch((err) => {
@@ -744,14 +1039,23 @@
       if (activeUserRef) off(activeUserRef);
       activeUserRef = ref(db, `users/${currentUser.uid}`);
       onValue(activeUserRef, (snap) => {
-        const u = snap.val();
+        const u = snap.val() || {};
+        currentUserData = u;
         const savedName = u?.name || localStorage.getItem(STORAGE_NAME_KEY) || "مجهول";
         syncNameUI(savedName);
         document.getElementById("statFriends").textContent = u?.friends ?? 0;
         document.getElementById("statFollowing").textContent = u?.following ?? 0;
         document.getElementById("statFans").textContent = u?.fans ?? 0;
         document.getElementById("statVisitors").textContent = u?.visitors ?? 0;
-        document.getElementById("walletCoins").textContent = u?.coins ?? 0;
+        walletCoinsEl.textContent = u?.coins ?? 0;
+        premiumBadgeEl.textContent = u?.isPremium ? "VIP" : "عادي";
+      });
+
+      if (activeBlockedRef) off(activeBlockedRef);
+      activeBlockedRef = ref(db, `users/${currentUser.uid}/blocked`);
+      onValue(activeBlockedRef, (snap) => {
+        blockedMap = snap.val() || {};
+        renderDmChips();
       });
 
       if (activeUserChatsRef) off(activeUserChatsRef);
@@ -769,16 +1073,13 @@
           roomsStatusEl.textContent = "متصل بقاعدة الغرف";
           renderRoomsList(snap.val());
         },
-        (err) => {
-          console.error("Rooms read error:", err);
+        () => {
           roomsStatusEl.textContent = "تعذر قراءة الغرف (راجع Rules)";
           renderRoomsList(null);
         }
       );
 
-      if (chatMode === "room") {
-        listenRoomMessages(currentRoomId);
-      }
+      if (chatMode === "room") listenRoomMessages(currentRoomId);
     });
   </script>
 </body>
