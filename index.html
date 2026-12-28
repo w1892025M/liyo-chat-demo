@@ -1081,6 +1081,233 @@
 
       if (chatMode === "room") listenRoomMessages(currentRoomId);
     });
-  </script>
+  </script> 
+  <style id="liyo-pack-style">
+  .liyo-tabs{display:flex;gap:6px;overflow-x:auto;padding:8px;background:#14090c;border-bottom:1px solid #3a141d}
+  .liyo-tab{background:#241016;color:#f5e6ea;border:1px solid #5a1d2c;padding:6px 10px;border-radius:10px;font-size:12px;white-space:nowrap;cursor:pointer}
+  .liyo-tab.active{background:#9e1b32;border-color:#ff4d6d}
+  .liyo-badge{background:#ff4d6d;color:#fff;border-radius:999px;padding:1px 6px;font-size:10px;margin-right:4px}
+  .liyo-agency-tag{background:#3b121d;color:#ffd166;border:1px solid #ffd16655;padding:2px 7px;border-radius:8px;font-size:11px;margin-right:6px}
+  .liyo-menu{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#1c0c11;border:1px solid #7a2236;border-radius:14px;padding:8px;display:none;flex-direction:column;gap:6px;z-index:9999;min-width:210px}
+  .liyo-menu button{background:#2b131a;color:#fff;border:none;padding:9px 12px;border-radius:9px;text-align:right;cursor:pointer}
+  .liyo-call-bar{display:flex;gap:8px;padding:6px 10px;background:#1b0b10;align-items:center;justify-content:space-between}
+  .liyo-call-modal{position:fixed;inset:0;background:#090507ee;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;z-index:10000}
+  .liyo-call-modal video{width:92%;max-width:420px;border-radius:12px;background:#000}
+  .liyo-msg-meta{font-size:10px;opacity:.75;margin-top:4px;display:flex;gap:6px;justify-content:flex-end}
+</style>
+
+<div id="liyo-tabs-bar" class="liyo-tabs" dir="rtl">
+  <button class="liyo-tab active" data-filter="private">خاص</button>
+  <button class="liyo-tab" data-filter="friends">الأصدقاء</button>
+  <button class="liyo-tab" data-filter="unread">غير مقروءة <span id="liyo-unread-count" class="liyo-badge">0</span></button>
+  <button class="liyo-tab" data-filter="family">العائلة</button>
+  <span id="liyo-agency-badge" class="liyo-agency-tag" style="display:none">وكالتي</span>
+</div>
+
+<div id="liyo-call-bar" class="liyo-call-bar" dir="rtl">
+  <div id="liyo-peer-status">غير متصل</div>
+  <div style="display:flex;gap:6px">
+    <button id="liyo-audio-call-btn" class="liyo-tab">اتصال صوتي</button>
+    <button id="liyo-video-call-btn" class="liyo-tab">فيديو مباشر</button>
+    <button id="liyo-sound-toggle-btn" class="liyo-tab">الصوت: مفعل</button>
+    <label class="liyo-tab" style="cursor:pointer">صورة<input id="liyo-img-input" type="file" accept="image/*" hidden></label>
+  </div>
+</div>
+
+<div id="liyo-typing-indicator" style="font-size:12px;color:#ff9eb0;padding:4px 12px;display:none">يكتب الآن...</div>
+
+<div id="liyo-msg-menu" class="liyo-menu" dir="rtl">
+  <button data-act="forward">إعادة توجية</button>
+  <button data-act="block">حظر المستخدم</button>
+  <button data-act="friend">إرسال طلب صداقة</button>
+  <button data-act="approve">الموافقة على طلب الصداقة</button>
+  <button data-act="close" style="color:#ff6b81">إغلاق</button>
+</div>
+
+<div id="liyo-call-modal" class="liyo-call-modal">
+  <video id="liyo-remote-video" autoplay playsinline></video>
+  <video id="liyo-local-video" autoplay muted playsinline style="max-width:160px"></video>
+  <div style="display:flex;gap:10px">
+    <button id="liyo-answer-btn" class="liyo-tab" style="display:none">رد</button>
+    <button id="liyo-hangup-btn" class="liyo-tab" style="background:#b00020">إنهاء</button>
+  </div>
+</div>
+
+<script>
+(() => {
+  const LiyoPack = {
+    soundEnabled: true,
+    audioCtx: null,
+    selectedMsg: null,
+    pc: null,
+    localStream: null,
+    rtcConfig: { iceServers: [{ urls: "stun:stun.l.google.com:19302" }] },
+
+    unlockAudio() {
+      if (!this.audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) this.audioCtx = new Ctx();
+      }
+      if (this.audioCtx && this.audioCtx.state === "suspended") {
+        this.audioCtx.resume().catch(() => {});
+      }
+    },
+
+    playTone() {
+      if (!this.soundEnabled) return;
+      this.unlockAudio();
+      if (!this.audioCtx) return;
+      const osc = this.audioCtx.createOscillator();
+      const gain = this.audioCtx.createGain();
+      osc.type = "sine";
+      osc.frequency.value = 740;
+      gain.gain.value = 0.08;
+      osc.connect(gain);
+      gain.connect(this.audioCtx.destination);
+      osc.start();
+      osc.stop(this.audioCtx.currentTime + 0.14);
+    },
+
+    notify(title, body) {
+      this.playTone();
+      if ("Notification" in window && Notification.permission === "granted" && document.hidden) {
+        new Notification(title, { body });
+      }
+    },
+
+    flagFromCode(code) {
+      if (!code || code.length !== 2) return "🌍";
+      return String.fromCodePoint(...[...code.toUpperCase()].map(c => 127397 + c.charCodeAt(0)));
+    },
+
+    formatLastSeen(ts) {
+      if (!ts) return "غير معروف";
+      const diffSec = Math.floor((Date.now() - ts) / 1000);
+      if (diffSec < 60) return "متصل الآن";
+      const mins = Math.floor(diffSec / 60);
+      if (mins < 60) return `قبل ${mins} دقيقة`;
+      const hrs = Math.floor(mins / 60);
+      if (hrs < 24) return `قبل ${hrs} ساعة`;
+      return `قبل ${Math.floor(hrs / 24)} يوم`;
+    },
+
+    formatDateTime(ts) {
+      return new Date(ts || Date.now()).toLocaleString("ar", { dateStyle: "short", timeStyle: "short" });
+    },
+
+    async initUserMeta(db, uid) {
+      if (!db || !uid) return;
+      try {
+        const res = await fetch("https://ipapi.co/json/");
+        const data = await res.json();
+        const flag = this.flagFromCode(data.country_code);
+        await db.ref(`users/${uid}`).update({ countryCode: data.country_code || "", flag, lastSeen: Date.now() });
+      } catch (_) {}
+      const presRef = db.ref(`presence/${uid}`);
+      presRef.set({ online: true, lastSeen: Date.now() });
+      presRef.onDisconnect().set({ online: false, lastSeen: Date.now() });
+    },
+
+    setTyping(db, chatId, uid, isTyping) {
+      if (!db || !chatId || !uid) return;
+      db.ref(`typing/${chatId}/${uid}`).set(isTyping ? Date.now() : null);
+    },
+
+    applyWallpaper(container, bgUrl) {
+      if (!container || !bgUrl) return;
+      container.style.backgroundImage = `url("${bgUrl}")`;
+      container.style.backgroundSize = "cover";
+      container.style.backgroundPosition = "center";
+    },
+
+    async compressImage(file) {
+      const bmp = await createImageBitmap(file);
+      const canvas = document.createElement("canvas");
+      const maxW = 720;
+      const scale = Math.min(1, maxW / bmp.width);
+      canvas.width = bmp.width * scale;
+      canvas.height = bmp.height * scale;
+      canvas.getContext("2d").drawImage(bmp, 0, 0, canvas.width, canvas.height);
+      return canvas.toDataURL("image/jpeg", 0.65);
+    },
+
+    async startCall(db, callId, myUid, withVideo) {
+      this.unlockAudio();
+      this.localStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: withVideo });
+      document.getElementById("liyo-local-video").srcObject = this.localStream;
+      document.getElementById("liyo-call-modal").style.display = "flex";
+      this.pc = new RTCPeerConnection(this.rtcConfig);
+      this.localStream.getTracks().forEach(t => this.pc.addTrack(t, this.localStream));
+      this.pc.ontrack = e => { document.getElementById("liyo-remote-video").srcObject = e.streams[0]; };
+      const callRef = db.ref(`calls/${callId}`);
+      this.pc.onicecandidate = e => { if (e.candidate) callRef.child(`ice_${myUid}`).push(e.candidate.toJSON()); };
+      const offer = await this.pc.createOffer();
+      await this.pc.setLocalDescription(offer);
+      await callRef.set({ caller: myUid, offer: { type: offer.type, sdp: offer.sdp }, video: withVideo, ts: Date.now() });
+      callRef.on("value", async snap => {
+        const val = snap.val();
+        if (val && val.answer && !this.pc.currentRemoteDescription) {
+          await this.pc.setRemoteDescription(new RTCSessionDescription(val.answer));
+        }
+      });
+    },
+
+    hangup(db, callId) {
+      if (this.pc) { this.pc.close(); this.pc = null; }
+      if (this.localStream) { this.localStream.getTracks().forEach(t => t.stop()); this.localStream = null; }
+      document.getElementById("liyo-call-modal").style.display = "none";
+      if (db && callId) db.ref(`calls/${callId}`).remove().catch(() => {});
+    }
+  };
+
+  document.addEventListener("pointerdown", () => LiyoPack.unlockAudio(), { once: true });
+  if ("Notification" in window && Notification.permission === "default") {
+    Notification.requestPermission().catch(() => {});
+  }
+
+  const menu = document.getElementById("liyo-msg-menu");
+  document.getElementById("liyo-sound-toggle-btn").onclick = function () {
+    LiyoPack.soundEnabled = !LiyoPack.soundEnabled;
+    this.textContent = LiyoPack.soundEnabled ? "الصوت: مفعل" : "الصوت: مكتوم";
+    if (LiyoPack.soundEnabled) LiyoPack.playTone();
+  };
+
+  document.querySelectorAll("#liyo-tabs-bar .liyo-tab").forEach(btn => {
+    btn.onclick = () => {
+      document.querySelectorAll("#liyo-tabs-bar .liyo-tab").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      window.dispatchEvent(new CustomEvent("liyo:tab", { detail: btn.dataset.filter }));
+    };
+  });
+
+  menu.querySelectorAll("button").forEach(btn => {
+    btn.onclick = () => {
+      const act = btn.dataset.act;
+      if (act !== "close" && LiyoPack.selectedMsg) {
+        window.dispatchEvent(new CustomEvent("liyo:msg-action", { detail: { act, msg: LiyoPack.selectedMsg } }));
+      }
+      menu.style.display = "none";
+    };
+  });
+
+  document.getElementById("liyo-img-input").onchange = async e => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const dataUrl = await LiyoPack.compressImage(file);
+    window.dispatchEvent(new CustomEvent("liyo:send-image", { detail: dataUrl }));
+    e.target.value = "";
+  };
+
+  document.getElementById("liyo-audio-call-btn").onclick = () =>
+    window.dispatchEvent(new CustomEvent("liyo:call", { detail: { video: false } }));
+  document.getElementById("liyo-video-call-btn").onclick = () =>
+    window.dispatchEvent(new CustomEvent("liyo:call", { detail: { video: true } }));
+  document.getElementById("liyo-hangup-btn").onclick = () =>
+    window.dispatchEvent(new CustomEvent("liyo:hangup"));
+
+  window.LiyoPack = LiyoPack;
+})();
+</script>
+
 </body>
 </html>
