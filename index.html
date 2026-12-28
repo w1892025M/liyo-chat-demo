@@ -272,6 +272,8 @@
       border: 1px solid var(--border);
       border-radius: 16px;
       padding: 16px;
+      max-height: 82vh;
+      overflow-y: auto;
     }
     .bottom-nav {
       position: fixed;
@@ -446,7 +448,7 @@
     </div>
   </section>
 
-  <!-- نافذة الإعدادات / المحظورون / Premium -->
+  <!-- نافذة الإعدادات / المحظورون / Premium / الأصدقاء -->
   <div id="modalBackdrop" class="modal-backdrop" role="dialog" aria-modal="true">
     <div class="modal-box">
       <div class="row" style="justify-content: space-between; align-items: center; margin-bottom: 12px;">
@@ -576,10 +578,14 @@
     let activeUserChatsRef = null;
     let activeBlockedRef = null;
     let activePresenceRef = null;
+    let activeFriendsRef = null;
+    let activeFriendRequestsRef = null;
     let currentUserUid = null;
     let currentUserData = {};
     let userChatsMap = {};
     let blockedMap = {};
+    let friendsMap = {};
+    let friendRequestsMap = {};
     let soundEnabled = localStorage.getItem(STORAGE_SOUND_KEY) !== "false";
     let isInitialLoad = true;
     let activeCallId = null;
@@ -774,6 +780,114 @@
       }
     }
 
+    async function sendFriendRequest(targetUid, targetName = "مستخدم") {
+      if (!currentUserUid || !targetUid || currentUserUid === targetUid) return;
+      if (blockedMap[targetUid]) {
+        showToast("هذا المستخدم محظور لديك");
+        return;
+      }
+      if (friendsMap[targetUid]) {
+        showToast("هذا المستخدم في قائمة أصدقائك بالفعل");
+        return;
+      }
+      try {
+        await set(ref(db, `friendRequests/${targetUid}/${currentUserUid}`), {
+          fromUid: currentUserUid,
+          fromName: getCurrentName(),
+          createdAt: Date.now()
+        });
+        showToast(`تم إرسال طلب صداقة إلى ${targetName}`);
+      } catch {
+        showToast("تعذر إرسال طلب الصداقة، راجع Rules");
+      }
+    }
+
+    async function approveFriendRequest(requesterUid, requesterName = "مستخدم") {
+      if (!currentUserUid || !requesterUid) return;
+      const now = Date.now();
+      try {
+        await Promise.all([
+          set(ref(db, `friends/${currentUserUid}/${requesterUid}`), {
+            name: requesterName,
+            since: now
+          }),
+          set(ref(db, `friends/${requesterUid}/${currentUserUid}`), {
+            name: getCurrentName(),
+            since: now
+          }),
+          remove(ref(db, `friendRequests/${currentUserUid}/${requesterUid}`))
+        ]);
+        showToast(`تمت إضافة ${requesterName} إلى الأصدقاء`);
+        renderFriendsModal();
+      } catch {
+        showToast("تعذر قبول الطلب، راجع Rules");
+      }
+    }
+
+    async function rejectFriendRequest(requesterUid) {
+      if (!currentUserUid || !requesterUid) return;
+      try {
+        await remove(ref(db, `friendRequests/${currentUserUid}/${requesterUid}`));
+        showToast("تم رفض طلب الصداقة");
+        renderFriendsModal();
+      } catch {
+        showToast("تعذر رفض الطلب");
+      }
+    }
+
+    function renderFriendsModal() {
+      const reqEntries = Object.entries(friendRequestsMap || {});
+      const friendEntries = Object.entries(friendsMap || {});
+
+      const requestsHtml = reqEntries.length
+        ? reqEntries.map(([uid, info]) => `
+            <div class="setting-item">
+              <span>${escapeHtml(info?.fromName || uid)}</span>
+              <div class="row">
+                <button type="button" class="primary mini-btn" data-approve-uid="${escapeHtml(uid)}" data-approve-name="${escapeHtml(info?.fromName || "مستخدم")}">قبول</button>
+                <button type="button" class="danger mini-btn" data-reject-uid="${escapeHtml(uid)}">رفض</button>
+              </div>
+            </div>
+          `).join("")
+        : `<div class="room-meta">لا توجد طلبات صداقة واردة</div>`;
+
+      const friendsHtml = friendEntries.length
+        ? friendEntries.map(([uid, info]) => `
+            <div class="setting-item">
+              <span>${escapeHtml(info?.name || uid)}</span>
+              <button type="button" class="mini-btn" data-dm-uid="${escapeHtml(uid)}" data-dm-name="${escapeHtml(info?.name || "مستخدم")}">مراسلة</button>
+            </div>
+          `).join("")
+        : `<div class="room-meta">لا يوجد أصدقاء بعد</div>`;
+
+      openModal(
+        "الأصدقاء وطلبات الصداقة",
+        `
+          <div style="margin-bottom:12px;">
+            <strong>طلبات الصداقة (${reqEntries.length})</strong>
+            ${requestsHtml}
+          </div>
+          <div>
+            <strong>قائمة الأصدقاء (${friendEntries.length})</strong>
+            ${friendsHtml}
+          </div>
+        `
+      );
+
+      modalBodyEl.querySelectorAll("[data-approve-uid]").forEach((btn) => {
+        btn.addEventListener("click", () => approveFriendRequest(btn.dataset.approveUid, btn.dataset.approveName));
+      });
+      modalBodyEl.querySelectorAll("[data-reject-uid]").forEach((btn) => {
+        btn.addEventListener("click", () => rejectFriendRequest(btn.dataset.rejectUid));
+      });
+      modalBodyEl.querySelectorAll("[data-dm-uid]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          closeModal();
+          openPrivateChat(btn.dataset.dmUid, btn.dataset.dmName);
+        });
+      });
+    }
+
     function appendMessageBubble(m, showPrivateBtn) {
       if (m?.uid && blockedMap[m.uid]) return;
 
@@ -798,6 +912,12 @@
         dmBtn.textContent = "خاص";
         dmBtn.addEventListener("click", () => openPrivateChat(m.uid, m.user || "مجهول"));
 
+        const frBtn = document.createElement("button");
+        frBtn.type = "button";
+        frBtn.className = "mini-btn";
+        frBtn.textContent = friendsMap[m.uid] ? "صديق" : "إضافة";
+        frBtn.addEventListener("click", () => sendFriendRequest(m.uid, m.user || "مجهول"));
+
         const blkBtn = document.createElement("button");
         blkBtn.type = "button";
         blkBtn.className = "mini-btn";
@@ -805,6 +925,7 @@
         blkBtn.addEventListener("click", () => blockUser(m.uid, m.user || "مجهول"));
 
         actions.appendChild(dmBtn);
+        actions.appendChild(frBtn);
         actions.appendChild(blkBtn);
         meta.appendChild(actions);
       }
@@ -814,6 +935,15 @@
 
       item.appendChild(meta);
       item.appendChild(body);
+
+      const menu = document.getElementById("liyo-msg-menu");
+      item.addEventListener("contextmenu", (e) => {
+        e.preventDefault();
+        if (!menu || !window.LiyoPack) return;
+        window.LiyoPack.selectedMsg = m;
+        menu.style.display = "flex";
+      });
+
       chatBox.appendChild(item);
       chatBox.scrollTop = chatBox.scrollHeight;
 
@@ -1081,6 +1211,8 @@
       document.getElementById("toggleSoundBtn")?.addEventListener("click", () => {
         soundEnabled = !soundEnabled;
         localStorage.setItem(STORAGE_SOUND_KEY, String(soundEnabled));
+        const btn = document.getElementById("liyo-sound-toggle-btn");
+        if (btn) btn.textContent = soundEnabled ? "الصوت: مفعل" : "الصوت: مكتوم";
         closeModal();
       });
 
@@ -1098,7 +1230,9 @@
           await Promise.all([
             remove(ref(db, `users/${currentUserUid}`)),
             remove(ref(db, `userChats/${currentUserUid}`)),
-            remove(ref(db, `presence/${currentUserUid}`))
+            remove(ref(db, `presence/${currentUserUid}`)),
+            remove(ref(db, `friends/${currentUserUid}`)),
+            remove(ref(db, `friendRequests/${currentUserUid}`))
           ]);
         } catch {}
         localStorage.removeItem(STORAGE_NAME_KEY);
@@ -1107,6 +1241,58 @@
         closeModal();
         await signInAnonymously(auth);
       });
+    });
+
+    // مزامنة زر الصوت في شريط LiyoPack
+    const soundToggleBtn = document.getElementById("liyo-sound-toggle-btn");
+    if (soundToggleBtn) {
+      soundToggleBtn.textContent = soundEnabled ? "الصوت: مفعل" : "الصوت: مكتوم";
+      soundToggleBtn.addEventListener("click", () => {
+        soundEnabled = !soundEnabled;
+        localStorage.setItem(STORAGE_SOUND_KEY, String(soundEnabled));
+        if (window.LiyoPack) window.LiyoPack.soundEnabled = soundEnabled;
+        soundToggleBtn.textContent = soundEnabled ? "الصوت: مفعل" : "الصوت: مكتوم";
+        showToast(soundEnabled ? "تم تفعيل الصوت" : "تم كتم الصوت");
+      });
+    }
+
+    // ربط تبويبات LiyoPack (خاص / الأصدقاء / غير مقروءة / العائلة)
+    window.addEventListener("liyo:tab", (e) => {
+      const filter = e.detail;
+      if (filter === "private") {
+        switchTab("chat");
+        renderDmChips();
+      } else if (filter === "friends") {
+        renderFriendsModal();
+      } else if (filter === "unread") {
+        const reqCount = Object.keys(friendRequestsMap || {}).length;
+        const chatCount = Object.keys(userChatsMap || {}).length;
+        openModal(
+          "غير مقروءة",
+          `
+            <div class="setting-item"><span>طلبات صداقة واردة</span><strong>${reqCount}</strong></div>
+            <div class="setting-item"><span>المحادثات الخاصة النشطة</span><strong>${chatCount}</strong></div>
+            ${reqCount ? `<button type="button" class="primary" id="openReqFromUnreadBtn" style="width:100%;margin-top:8px;">عرض طلبات الصداقة</button>` : ""}
+          `
+        );
+        document.getElementById("openReqFromUnreadBtn")?.addEventListener("click", renderFriendsModal);
+      } else if (filter === "family") {
+        openModal("العائلة", `<div class="room-meta">ميزة العائلة قيد التجهيز — يمكنك إنشاء غرفة عائلية من تبويب الغرف.</div>`);
+      }
+    });
+
+    // ربط إجراءات قائمة الرسالة
+    window.addEventListener("liyo:msg-action", (e) => {
+      const { act, msg } = e.detail || {};
+      if (!msg?.uid) return;
+      if (act === "friend") sendFriendRequest(msg.uid, msg.user || "مستخدم");
+      if (act === "approve") approveFriendRequest(msg.uid, msg.user || "مستخدم");
+      if (act === "block") blockUser(msg.uid, msg.user || "مجهول");
+      if (act === "forward" && msgInput) {
+        msgInput.value = msg.text || "";
+        switchTab("chat");
+        showToast("تم نسخ الرسالة للإعادة");
+      }
     });
 
     // ربط أحداث الاتصال الصوتي والمرئي من LiyoPack
@@ -1156,7 +1342,6 @@
       currentUserUid = currentUser.uid;
       profileUidEl.textContent = `ID: ${currentUser.uid}`;
 
-      // تحديث presence وربطه بـ onDisconnect والواجهة
       if (activePresenceRef) off(activePresenceRef);
       activePresenceRef = ref(db, `presence/${currentUser.uid}`);
       try {
@@ -1178,12 +1363,26 @@
         currentUserData = u;
         const savedName = u?.name || localStorage.getItem(STORAGE_NAME_KEY) || "مجهول";
         syncNameUI(savedName);
-        document.getElementById("statFriends").textContent = u?.friends ?? 0;
         document.getElementById("statFollowing").textContent = u?.following ?? 0;
         document.getElementById("statFans").textContent = u?.fans ?? 0;
         document.getElementById("statVisitors").textContent = u?.visitors ?? 0;
         walletCoinsEl.textContent = u?.coins ?? 0;
         premiumBadgeEl.textContent = u?.isPremium ? "VIP" : "عادي";
+      });
+
+      if (activeFriendsRef) off(activeFriendsRef);
+      activeFriendsRef = ref(db, `friends/${currentUser.uid}`);
+      onValue(activeFriendsRef, (snap) => {
+        friendsMap = snap.val() || {};
+        document.getElementById("statFriends").textContent = Object.keys(friendsMap).length;
+      });
+
+      if (activeFriendRequestsRef) off(activeFriendRequestsRef);
+      activeFriendRequestsRef = ref(db, `friendRequests/${currentUser.uid}`);
+      onValue(activeFriendRequestsRef, (snap) => {
+        friendRequestsMap = snap.val() || {};
+        const badge = document.getElementById("liyo-unread-count");
+        if (badge) badge.textContent = String(Object.keys(friendRequestsMap).length);
       });
 
       if (activeBlockedRef) off(activeBlockedRef);
@@ -1228,186 +1427,4 @@
     .liyo-menu button{background:#2b131a;color:#fff;border:none;padding:9px 12px;border-radius:9px;text-align:right;cursor:pointer}
     .liyo-call-bar{display:flex;gap:8px;padding:6px 10px;background:#1b0b10;align-items:center;justify-content:space-between;flex-wrap:wrap}
     .liyo-call-modal{position:fixed;inset:0;background:#090507ee;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;z-index:10000}
-    .liyo-call-modal video{width:92%;max-width:420px;border-radius:12px;background:#000}
-    .liyo-msg-meta{font-size:10px;opacity:.75;margin-top:4px;display:flex;gap:6px;justify-content:flex-end}
-  </style>
-
-  <div id="liyo-tabs-bar" class="liyo-tabs" dir="rtl">
-    <button class="liyo-tab active" data-filter="private">خاص</button>
-    <button class="liyo-tab" data-filter="friends">الأصدقاء</button>
-    <button class="liyo-tab" data-filter="unread">غير مقروءة <span id="liyo-unread-count" class="liyo-badge">0</span></button>
-    <button class="liyo-tab" data-filter="family">العائلة</button>
-    <span id="liyo-agency-badge" class="liyo-agency-tag" style="display:none">وكالتي</span>
-  </div>
-
-  <div id="liyo-call-bar" class="liyo-call-bar" dir="rtl">
-    <div id="liyo-peer-status" class="presence-pill">غير متصل</div>
-    <div style="display:flex;gap:6px;flex-wrap:wrap">
-      <button id="liyo-audio-call-btn" class="liyo-tab" type="button">اتصال صوتي</button>
-      <button id="liyo-video-call-btn" class="liyo-tab" type="button">فيديو مباشر</button>
-      <button id="liyo-sound-toggle-btn" class="liyo-tab" type="button">الصوت: مفعل</button>
-      <label class="liyo-tab" style="cursor:pointer">صورة<input id="liyo-img-input" type="file" accept="image/*" hidden></label>
-    </div>
-  </div>
-
-  <div id="liyo-typing-indicator" style="font-size:12px;color:#ff9eb0;padding:4px 12px;display:none">يكتب الآن...</div>
-
-  <div id="liyo-msg-menu" class="liyo-menu" dir="rtl">
-    <button data-act="forward" type="button">إعادة توجية</button>
-    <button data-act="block" type="button">حظر المستخدم</button>
-    <button data-act="friend" type="button">إرسال طلب صداقة</button>
-    <button data-act="approve" type="button">الموافقة على طلب الصداقة</button>
-    <button data-act="close" type="button" style="color:#ff6b81">إغلاق</button>
-  </div>
-
-  <div id="liyo-call-modal" class="liyo-call-modal">
-    <video id="liyo-remote-video" autoplay playsinline></video>
-    <video id="liyo-local-video" autoplay muted playsinline style="max-width:160px"></video>
-    <div style="display:flex;gap:10px">
-      <button id="liyo-answer-btn" class="liyo-tab" type="button" style="display:none">رد</button>
-      <button id="liyo-hangup-btn" class="liyo-tab" type="button" style="background:#b00020">إنهاء</button>
-    </div>
-  </div>
-
-  <script>
-  (() => {
-    const LiyoPack = {
-      soundEnabled: true,
-      audioCtx: null,
-      selectedMsg: null,
-      pc: null,
-      localStream: null,
-      rtcConfig: { iceServers: [{ urls: "stun:stun.l.google.com:19302" }] },
-
-      unlockAudio() {
-        if (!this.audioCtx) {
-          const Ctx = window.AudioContext || window.webkitAudioContext;
-          if (Ctx) this.audioCtx = new Ctx();
-        }
-        if (this.audioCtx && this.audioCtx.state === "suspended") {
-          this.audioCtx.resume().catch(() => {});
-        }
-      },
-
-      playTone() {
-        if (!this.soundEnabled) return;
-        this.unlockAudio();
-        if (!this.audioCtx) return;
-        const osc = this.audioCtx.createOscillator();
-        const gain = this.audioCtx.createGain();
-        osc.type = "sine";
-        osc.frequency.value = 740;
-        gain.gain.value = 0.08;
-        osc.connect(gain);
-        gain.connect(this.audioCtx.destination);
-        osc.start();
-        osc.stop(this.audioCtx.currentTime + 0.14);
-      },
-
-      notify(title, body) {
-        this.playTone();
-        if ("Notification" in window && Notification.permission === "granted" && document.hidden) {
-          new Notification(title, { body });
-        }
-      },
-
-      flagFromCode(code) {
-        if (!code || code.length !== 2) return "🌍";
-        return String.fromCodePoint(...[...code.toUpperCase()].map(c => 127397 + c.charCodeAt(0)));
-      },
-
-      formatLastSeen(ts) {
-        if (!ts) return "غير معروف";
-        const diffSec = Math.floor((Date.now() - ts) / 1000);
-        if (diffSec < 60) return "متصل الآن";
-        const mins = Math.floor(diffSec / 60);
-        if (mins < 60) return `قبل ${mins} دقيقة`;
-        const hrs = Math.floor(mins / 60);
-        if (hrs < 24) return `قبل ${hrs} ساعة`;
-        return `قبل ${Math.floor(hrs / 24)} يوم`;
-      },
-
-      formatDateTime(ts) {
-        return new Date(ts || Date.now()).toLocaleString("ar", { dateStyle: "short", timeStyle: "short" });
-      },
-
-      async initUserMeta(db, uid) {
-        if (!db || !uid || typeof db.ref !== "function") return;
-        try {
-          const res = await fetch("https://ipapi.co/json/");
-          const data = await res.json();
-          const flag = this.flagFromCode(data.country_code);
-          await db.ref(`users/${uid}`).update({ countryCode: data.country_code || "", flag, lastSeen: Date.now() });
-        } catch (_) {}
-        const presRef = db.ref(`presence/${uid}`);
-        presRef.set({ online: true, lastSeen: Date.now() });
-        presRef.onDisconnect().set({ online: false, lastSeen: Date.now() });
-      },
-
-      setTyping(db, chatId, uid, isTyping) {
-        if (!db || !chatId || !uid || typeof db.ref !== "function") return;
-        db.ref(`typing/${chatId}/${uid}`).set(isTyping ? Date.now() : null);
-      },
-
-      applyWallpaper(container, bgUrl) {
-        if (!container || !bgUrl) return;
-        container.style.backgroundImage = `url("${bgUrl}")`;
-        container.style.backgroundSize = "cover";
-        container.style.backgroundPosition = "center";
-      },
-
-      async compressImage(file) {
-        const bmp = await createImageBitmap(file);
-        const canvas = document.createElement("canvas");
-        const maxW = 720;
-        const scale = Math.min(1, maxW / bmp.width);
-        canvas.width = bmp.width * scale;
-        canvas.height = bmp.height * scale;
-        canvas.getContext("2d").drawImage(bmp, 0, 0, canvas.width, canvas.height);
-        return canvas.toDataURL("image/jpeg", 0.65);
-      },
-
-      async startCall(db, callId, myUid, withVideo) {
-        this.unlockAudio();
-        this.localStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: withVideo });
-        document.getElementById("liyo-local-video").srcObject = this.localStream;
-        document.getElementById("liyo-call-modal").style.display = "flex";
-        this.pc = new RTCPeerConnection(this.rtcConfig);
-        this.localStream.getTracks().forEach(t => this.pc.addTrack(t, this.localStream));
-        this.pc.ontrack = e => { document.getElementById("liyo-remote-video").srcObject = e.streams[0]; };
-        const callRef = db && typeof db.ref === "function" ? db.ref(`calls/${callId}`) : null;
-        this.pc.onicecandidate = e => {
-          if (e.candidate && callRef) callRef.child(`ice_${myUid}`).push(e.candidate.toJSON());
-        };
-        const offer = await this.pc.createOffer();
-        await this.pc.setLocalDescription(offer);
-        if (callRef) {
-          await callRef.set({ caller: myUid, offer: { type: offer.type, sdp: offer.sdp }, video: withVideo, ts: Date.now() });
-          callRef.on("value", async snap => {
-            const val = snap.val();
-            if (val && val.answer && this.pc && !this.pc.currentRemoteDescription) {
-              await this.pc.setRemoteDescription(new RTCSessionDescription(val.answer));
-            }
-          });
-        }
-      },
-
-      hangup(db, callId) {
-        if (this.pc) { this.pc.close(); this.pc = null; }
-        if (this.localStream) { this.localStream.getTracks().forEach(t => t.stop()); this.localStream = null; }
-        document.getElementById("liyo-call-modal").style.display = "none";
-        if (db && typeof db.ref === "function" && callId) {
-          db.ref(`calls/${callId}`).remove().catch(() => {});
-        }
-      }
-    };
-
-    document.addEventListener("pointerdown", () => LiyoPack.unlockAudio(), { once: true });
-    if ("Notification" in window && Notification.permission === "default") {
-      Notification.requestPermission().catch(() => {});
-    }
-
-    const menu = document.getElementById("liyo-msg-menu");
-    document.getElementById("liyo-sound-toggle-btn").onclick = function () {
-      LiyoPack.soundEnabled = !LiyoPack.soundEnabled;
-      this.textContent = LiyoPack.soundEnabled ? "الصوت: 
+    .liyo-call-modal video{width:92%;max-width:420px;b
