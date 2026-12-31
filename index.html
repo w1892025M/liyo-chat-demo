@@ -43,13 +43,15 @@
       --mine-border: #881337;
       --banner-bg: linear-gradient(135deg, #7f1d1d, #3b0a14);
     }
-    * { box-sizing: border-box; }
+    * {
+      box-sizing: border-box;
+    }
     body {
       margin: 0;
       font-family: system-ui, -apple-system, sans-serif;
       background: var(--bg);
       color: var(--text);
-      padding-bottom: 84px;
+      padding-bottom: 112px;
     }
     .topbar {
       position: sticky;
@@ -64,8 +66,13 @@
       backdrop-filter: blur(8px);
       border-bottom: 1px solid var(--border);
     }
-    .view { display: none; padding: 14px 16px; }
-    .view.active { display: block; }
+    .view {
+      display: none;
+      padding: 14px 16px;
+    }
+    .view.active {
+      display: block;
+    }
     .banner {
       background: var(--banner-bg);
       border: 1px solid var(--border);
@@ -79,7 +86,12 @@
       align-items: center;
       gap: 10px;
     }
-    .banner-sub { font-size: 12px; font-weight: 400; opacity: 0.9; margin-top: 4px; }
+    .banner-sub {
+      font-size: 12px;
+      font-weight: 400;
+      opacity: 0.9;
+      margin-top: 4px;
+    }
     .room-card {
       display: flex;
       justify-content: space-between;
@@ -91,7 +103,11 @@
       margin-bottom: 10px;
       cursor: pointer;
     }
-    .room-meta { font-size: 12px; color: var(--muted); margin-top: 4px; }
+    .room-meta {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
     .badge {
       background: var(--surface-2);
       color: var(--text);
@@ -101,9 +117,18 @@
       white-space: nowrap;
       border: 1px solid var(--border);
     }
-    .controls { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
-    .row { display: flex; gap: 8px; flex-wrap: wrap; }
-    input, button {
+    .controls {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    input, button, select {
       border-radius: 10px;
       border: 1px solid var(--border);
       padding: 10px 12px;
@@ -111,15 +136,31 @@
       color: var(--text);
       font-family: inherit;
     }
-    button { cursor: pointer; font-weight: 600; }
-    button.primary { background: var(--accent); border-color: var(--accent-border); color: #fff; }
+    button {
+      cursor: pointer;
+      font-weight: 600;
+    }
+    button.primary {
+      background: var(--accent);
+      border-color: var(--accent-border);
+      color: #fff;
+    }
     button.danger {
       background: color-mix(in srgb, var(--danger) 22%, var(--surface));
       border-color: var(--danger);
       color: #fecdd3;
     }
-    button.mini-btn { padding: 2px 8px; font-size: 11px; border-radius: 999px; background: var(--surface-2); }
-    .messages { display: flex; flex-direction: column; gap: 8px; }
+    button.mini-btn {
+      padding: 2px 8px;
+      font-size: 11px;
+      border-radius: 999px;
+      background: var(--surface-2);
+    }
+    .messages {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
     .bubble {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -130,7 +171,11 @@
       align-self: flex-start;
       word-break: break-word;
     }
-    .bubble.mine { background: var(--mine-bg); border-color: var(--mine-border); align-self: flex-end; }
+    .bubble.mine {
+      background: var(--mine-bg);
+      border-color: var(--mine-border);
+      align-self: flex-end;
+    }
     .bubble .meta {
       display: flex;
       justify-content: space-between;
@@ -140,7 +185,10 @@
       color: var(--muted);
       margin-bottom: 4px;
     }
-    .meta-actions { display: flex; gap: 4px; }
+    .meta-actions {
+      display: flex;
+      gap: 4px;
+    }
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -148,11 +196,38 @@
       padding: 14px;
       margin-bottom: 12px;
     }
-    .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; text-align: center; margin-top: 12px; }
-    .stat-box { background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 10px 6px; }
-    .quick-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
-    .quick-btn { background: var(--surface-2); border: 1px solid var(--border); padding: 12px 8px; font-size: 13px; }
-    .dm-list { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 10px; }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      text-align: center;
+      margin-top: 12px;
+    }
+    .stat-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 6px;
+    }
+    .quick-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .quick-btn {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 12px 8px;
+      font-size: 13px;
+    }
+    .dm-list {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 10px;
+    }
     .dm-chip {
       background: var(--surface-2);
       border: 1px solid var(--border);
@@ -161,7 +236,11 @@
       font-size: 12px;
       white-space: nowrap;
     }
-    .dm-chip.active { background: var(--accent); border-color: var(--accent-border); color: #fff; }
+    .dm-chip.active {
+      background: var(--accent);
+      border-color: var(--accent-border);
+      color: #fff;
+    }
     .setting-item {
       display: flex;
       justify-content: space-between;
@@ -170,7 +249,9 @@
       padding: 10px 0;
       border-bottom: 1px solid var(--border);
     }
-    .setting-item:last-child { border-bottom: 0; }
+    .setting-item:last-child {
+      border-bottom: 0;
+    }
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -181,7 +262,9 @@
       justify-content: center;
       padding: 16px;
     }
-    .modal-backdrop.open { display: flex; }
+    .modal-backdrop.open {
+      display: flex;
+    }
     .modal-box {
       width: 100%;
       max-width: 420px;
@@ -204,12 +287,25 @@
       border-top: 1px solid var(--border);
       padding: 8px 0 env(safe-area-inset-bottom, 8px);
     }
-    .bottom-nav button { background: none; border: 0; color: var(--muted); padding: 6px; font-size: 14px; }
-    .bottom-nav button.active { color: var(--text); font-weight: 700; }
-    .status-note { font-size: 12px; color: var(--muted); margin-top: 6px; }
+    .bottom-nav button {
+      background: none;
+      border: 0;
+      color: var(--muted);
+      padding: 6px;
+      font-size: 14px;
+    }
+    .bottom-nav button.active {
+      color: var(--text);
+      font-weight: 700;
+    }
+    .status-note {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 6px;
+    }
     .liyo-toast {
       position: fixed;
-      bottom: 84px;
+      bottom: 92px;
       left: 50%;
       transform: translateX(-50%) translateY(12px);
       background: #1f2937;
@@ -226,7 +322,10 @@
       text-align: center;
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
     }
-    .liyo-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    .liyo-toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
     .presence-pill {
       font-size: 12px;
       font-weight: 700;
@@ -236,18 +335,54 @@
       background: #111827;
       color: #fca5a5;
     }
-    .presence-pill.online { color: #86efac; border-color: #166534; background: #052e16; }
+    .presence-pill.online {
+      color: #86efac;
+      border-color: #166534;
+      background: #052e16;
+    }
+    .addons-bar {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      align-items: center;
+      padding: 8px;
+      margin-bottom: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+    .media-box {
+      display: none;
+      gap: 8px;
+      margin-bottom: 10px;
+      padding: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+    .media-box.active {
+      display: flex;
+    }
+    .media-box video {
+      width: 49%;
+      border-radius: 10px;
+      background: #000;
+      max-height: 220px;
+      object-fit: cover;
+    }
   </style>
 </head>
 <body>
   <header class="topbar">
     <strong id="topbarTitle">Liyo Chat</strong>
     <div class="row">
+      <span id="liyo-peer-status" class="presence-pill">غير متصل</span>
       <button id="blockedBtn" type="button">المحظورون</button>
       <button id="openSettingsBtn" type="button">الإعدادات</button>
     </div>
   </header>
 
+  <!-- تبويب 1: الغرف -->
   <section id="view-rooms" class="view active">
     <div id="livePartyBanner" class="banner" role="button" tabindex="0">
       <div>
@@ -268,6 +403,7 @@
     <div id="rooms-list"></div>
   </section>
 
+  <!-- تبويب 2: الرسائل -->
   <section id="view-chat" class="view">
     <div class="row" style="align-items: center; margin-bottom: 10px;">
       <button id="backToRoomsBtn" type="button">← الغرف</button>
@@ -276,6 +412,26 @@
     </div>
 
     <div id="dmChips" class="dm-list" aria-label="المحادثات الخاصة"></div>
+
+    <!-- شريط المكافآت + الهدايا + الاتصال الصوتي والمرئي -->
+    <div class="addons-bar">
+      <span id="chatCoinsBadge" class="badge">العملات: 0</span>
+      <button id="voiceCallBtn" type="button" class="mini-btn">🎙️ صوت</button>
+      <button id="videoCallBtn" type="button" class="mini-btn">📹 فيديو</button>
+      <button id="hangupCallBtn" type="button" class="mini-btn danger">إنهاء</button>
+      <select id="giftSelect" aria-label="اختر هدية">
+        <option value="🌹 وردة:10">🌹 وردة (10)</option>
+        <option value="💖 قلب:25">💖 قلب (25)</option>
+        <option value="👑 تاج:50">👑 تاج (50)</option>
+        <option value="💎 ألماسة:100">💎 ألماسة (100)</option>
+      </select>
+      <button id="sendGiftBtn" type="button" class="primary mini-btn">إرسال هدية</button>
+    </div>
+
+    <div id="mediaCallBox" class="media-box">
+      <video id="localVideo" autoplay muted playsinline></video>
+      <video id="remoteVideo" autoplay playsinline></video>
+    </div>
 
     <div class="controls">
       <input id="nameInput" type="text" placeholder="اسمك" maxlength="40" />
@@ -288,6 +444,7 @@
     <section id="messages" class="messages"></section>
   </section>
 
+  <!-- تبويب 3: أنا -->
   <section id="view-profile" class="view">
     <div class="card">
       <div class="row" style="justify-content: space-between; align-items: center;">
@@ -305,13 +462,19 @@
     </div>
 
     <div class="card">
-      <div class="room-meta">المحفظة (عملات تجريبية)</div>
+      <div class="room-meta">المحفظة (عملات + مكافأة دردشة +2 لكل رسالة)</div>
       <div class="row" style="justify-content: space-between; align-items: center; margin-top: 4px;">
         <strong id="walletCoins" style="font-size: 20px;">0</strong>
         <button id="claimDailyCoinsBtn" type="button">مكافأة يومية (+50)</button>
       </div>
 
-      <input id="profileNameInput" type="text" placeholder="اكتب اسمك هنا..." maxlength="40" style="width: 100%; margin-top: 12px;" />
+      <input
+        id="profileNameInput"
+        type="text"
+        placeholder="اكتب اسمك هنا..."
+        maxlength="40"
+        style="width: 100%; margin-top: 12px;"
+      />
 
       <div class="row" style="margin-top: 10px;">
         <button id="saveProfileBtn" class="primary" type="button" style="flex: 1;">حفظ الاسم في ملفي</button>
@@ -336,6 +499,7 @@
     </div>
   </section>
 
+  <!-- نافذة الإعدادات / المحظورون / Premium / الأصدقاء -->
   <div id="modalBackdrop" class="modal-backdrop" role="dialog" aria-modal="true">
     <div class="modal-box">
       <div class="row" style="justify-content: space-between; align-items: center; margin-bottom: 12px;">
@@ -346,6 +510,7 @@
     </div>
   </div>
 
+  <!-- الشريط السفلي -->
   <nav class="bottom-nav" aria-label="التنقل الرئيسي">
     <button type="button" data-tab="rooms" class="active">الغرف</button>
     <button type="button" data-tab="chat">الرسائل</button>
@@ -376,8 +541,24 @@
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getAuth, signInAnonymously, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-    import { getDatabase, ref, set, update, push, remove, onValue, onChildAdded, onDisconnect, off } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+    import {
+      getAuth,
+      signInAnonymously,
+      signOut,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import {
+      getDatabase,
+      ref,
+      set,
+      update,
+      push,
+      remove,
+      onValue,
+      onChildAdded,
+      onDisconnect,
+      off
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyDFK5-13KZBVZ7fYTBi35EZBBQDPvH68ZQ",
@@ -398,6 +579,8 @@
     const STORAGE_THEME_KEY = "liyo_theme";
     const STORAGE_SOUND_KEY = "liyo_sound_enabled";
     const STORAGE_DAILY_KEY = "liyo_last_daily_claim";
+    const CHAT_REWARD_COINS = 2;
+    const CHAT_REWARD_COOLDOWN_MS = 10000;
 
     const roomsRootRef = ref(db, "rooms");
     const defaultRooms = [
@@ -427,9 +610,19 @@
     const profileUidEl = document.getElementById("profileUid");
     const premiumBadgeEl = document.getElementById("premiumBadge");
     const walletCoinsEl = document.getElementById("walletCoins");
+    const chatCoinsBadgeEl = document.getElementById("chatCoinsBadge");
     const claimDailyCoinsBtn = document.getElementById("claimDailyCoinsBtn");
     const saveProfileBtn = document.getElementById("saveProfileBtn");
     const profileStatusEl = document.getElementById("profileStatus");
+
+    const voiceCallBtn = document.getElementById("voiceCallBtn");
+    const videoCallBtn = document.getElementById("videoCallBtn");
+    const hangupCallBtn = document.getElementById("hangupCallBtn");
+    const giftSelect = document.getElementById("giftSelect");
+    const sendGiftBtn = document.getElementById("sendGiftBtn");
+    const mediaCallBox = document.getElementById("mediaCallBox");
+    const localVideoEl = document.getElementById("localVideo");
+    const remoteVideoEl = document.getElementById("remoteVideo");
 
     const blockedBtn = document.getElementById("blockedBtn");
     const openSettingsBtn = document.getElementById("openSettingsBtn");
@@ -459,6 +652,14 @@
     let soundEnabled = localStorage.getItem(STORAGE_SOUND_KEY) !== "false";
     let isInitialLoad = true;
     let activeCallId = null;
+    let localMediaStream = null;
+    let lastRewardTimestamp = 0;
+
+    function syncCoinsUI(coins) {
+      const safe = Math.max(0, Number(coins || 0));
+      walletCoinsEl.textContent = String(safe);
+      if (chatCoinsBadgeEl) chatCoinsBadgeEl.textContent = `العملات: ${safe}`;
+    }
 
     function setPeerStatusUI(isOnline, label) {
       const el = document.getElementById("liyo-peer-status");
@@ -500,9 +701,13 @@
       modalBodyEl.innerHTML = html;
       modalBackdrop.classList.add("open");
     }
-    function closeModal() { modalBackdrop.classList.remove("open"); }
+    function closeModal() {
+      modalBackdrop.classList.remove("open");
+    }
     closeModalBtn?.addEventListener("click", closeModal);
-    modalBackdrop?.addEventListener("click", (e) => { if (e.target === modalBackdrop) closeModal(); });
+    modalBackdrop?.addEventListener("click", (e) => {
+      if (e.target === modalBackdrop) closeModal();
+    });
 
     document.getElementById("levelQuickBtn")?.addEventListener("click", () => {
       const coins = Number(currentUserData?.coins || 0);
@@ -518,11 +723,19 @@
     });
 
     document.getElementById("bagQuickBtn")?.addEventListener("click", () => {
-      openModal("حقيبتي", `<div class="room-meta">الحقيبة فارغة حالياً.</div>`);
+      const gifts = Array.isArray(currentUserData?.sentGifts) && currentUserData.sentGifts.length
+        ? currentUserData.sentGifts.slice(-10).map(g => `<div class="setting-item"><span>${escapeHtml(g.gift)}</span><span class="badge">${escapeHtml(g.to || "غرفة")}</span></div>`).join("")
+        : `<div class="room-meta">الحقيبة فارغة حالياً — أرسل هدية لصديق في تبويب الرسائل.</div>`;
+      openModal("حقيبتي", gifts);
     });
 
     function getCurrentName() {
-      return (profileNameInput?.value || "").trim() || (nameInput?.value || "").trim() || localStorage.getItem(STORAGE_NAME_KEY) || "مجهول";
+      return (
+        (profileNameInput?.value || "").trim() ||
+        (nameInput?.value || "").trim() ||
+        localStorage.getItem(STORAGE_NAME_KEY) ||
+        "مجهول"
+      );
     }
 
     function syncNameUI(name) {
@@ -535,8 +748,12 @@
     const cachedName = localStorage.getItem(STORAGE_NAME_KEY);
     if (cachedName) syncNameUI(cachedName);
 
-    nameInput?.addEventListener("input", () => { if (profileNameInput) profileNameInput.value = nameInput.value; });
-    profileNameInput?.addEventListener("input", () => { if (nameInput) nameInput.value = profileNameInput.value; });
+    nameInput?.addEventListener("input", () => {
+      if (profileNameInput) profileNameInput.value = nameInput.value;
+    });
+    profileNameInput?.addEventListener("input", () => {
+      if (nameInput) nameInput.value = profileNameInput.value;
+    });
 
     function switchTab(tab) {
       document.querySelectorAll(".view").forEach((v) => v.classList.remove("active"));
@@ -553,13 +770,22 @@
 
     livePartyBanner?.addEventListener("click", async () => {
       if (currentUserUid) {
-        try { await update(ref(db, "rooms/live_party"), { title: "البث المباشر — Liyo Party", updatedAt: Date.now() }); } catch {}
+        try {
+          await update(ref(db, "rooms/live_party"), {
+            title: "البث المباشر — Liyo Party",
+            updatedAt: Date.now()
+          });
+        } catch {}
       }
       openRoom("live_party", "البث المباشر — Liyo Party");
     });
 
     function escapeHtml(str) {
-      return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
     }
 
     function renderRoomsList(roomsMap) {
@@ -571,19 +797,29 @@
           seen.add(id);
         }
       }
-      for (const r of defaultRooms) { if (!seen.has(r.id)) entries.push(r); }
+      for (const r of defaultRooms) {
+        if (!seen.has(r.id)) entries.push(r);
+      }
       roomsListEl.innerHTML = "";
       entries.forEach((room) => {
         const card = document.createElement("div");
         card.className = "room-card";
-        card.innerHTML = `<div><strong>${escapeHtml(room.title)}</strong><div class="room-meta">ID: ${escapeHtml(room.id)}</div></div><span class="badge">${room.online} متصل</span>`;
+        card.innerHTML = `
+          <div>
+            <strong>${escapeHtml(room.title)}</strong>
+            <div class="room-meta">ID: ${escapeHtml(room.id)}</div>
+          </div>
+          <span class="badge">${room.online} متصل</span>
+        `;
         card.addEventListener("click", () => openRoom(room.id, room.title));
         roomsListEl.appendChild(card);
       });
     }
 
     function renderDmChips() {
-      const entries = Object.entries(userChatsMap || {}).sort((a, b) => (b[1]?.updatedAt || 0) - (a[1]?.updatedAt || 0));
+      const entries = Object.entries(userChatsMap || {}).sort(
+        (a, b) => (b[1]?.updatedAt || 0) - (a[1]?.updatedAt || 0)
+      );
       dmChipsEl.innerHTML = "";
 
       const roomChip = document.createElement("button");
@@ -607,20 +843,37 @@
     async function blockUser(targetUid, targetName) {
       if (!currentUserUid || !targetUid || currentUserUid === targetUid) return;
       try {
-        await set(ref(db, `users/${currentUserUid}/blocked/${targetUid}`), { name: targetName || "مستخدم", blockedAt: Date.now() });
+        await set(ref(db, `users/${currentUserUid}/blocked/${targetUid}`), {
+          name: targetName || "مستخدم",
+          blockedAt: Date.now()
+        });
         showToast(`تم حظر ${targetName || "المستخدم"}`);
         if (chatMode === "room") listenRoomMessages(currentRoomId);
-      } catch { showToast("تعذر الحظر، راجع قواعد Firebase"); }
+      } catch {
+        showToast("تعذر الحظر، راجع قواعد Firebase");
+      }
     }
 
     async function sendFriendRequest(targetUid, targetName = "مستخدم") {
       if (!currentUserUid || !targetUid || currentUserUid === targetUid) return;
-      if (blockedMap[targetUid]) { showToast("هذا المستخدم محظور لديك"); return; }
-      if (friendsMap[targetUid]) { showToast("هذا المستخدم في قائمة أصدقائك بالفعل"); return; }
+      if (blockedMap[targetUid]) {
+        showToast("هذا المستخدم محظور لديك");
+        return;
+      }
+      if (friendsMap[targetUid]) {
+        showToast("هذا المستخدم في قائمة أصدقائك بالفعل");
+        return;
+      }
       try {
-        await set(ref(db, `friendRequests/${targetUid}/${currentUserUid}`), { fromUid: currentUserUid, fromName: getCurrentName(), createdAt: Date.now() });
+        await set(ref(db, `friendRequests/${targetUid}/${currentUserUid}`), {
+          fromUid: currentUserUid,
+          fromName: getCurrentName(),
+          createdAt: Date.now()
+        });
         showToast(`تم إرسال طلب صداقة إلى ${targetName}`);
-      } catch { showToast("تعذر إرسال طلب الصداقة، راجع Rules"); }
+      } catch {
+        showToast("تعذر إرسال طلب الصداقة، راجع Rules");
+      }
     }
 
     async function approveFriendRequest(requesterUid, requesterName = "مستخدم") {
@@ -628,13 +881,21 @@
       const now = Date.now();
       try {
         await Promise.all([
-          set(ref(db, `friends/${currentUserUid}/${requesterUid}`), { name: requesterName, since: now }),
-          set(ref(db, `friends/${requesterUid}/${currentUserUid}`), { name: getCurrentName(), since: now }),
+          set(ref(db, `friends/${currentUserUid}/${requesterUid}`), {
+            name: requesterName,
+            since: now
+          }),
+          set(ref(db, `friends/${requesterUid}/${currentUserUid}`), {
+            name: getCurrentName(),
+            since: now
+          }),
           remove(ref(db, `friendRequests/${currentUserUid}/${requesterUid}`))
         ]);
         showToast(`تمت إضافة ${requesterName} إلى الأصدقاء`);
         renderFriendsModal();
-      } catch { showToast("تعذر قبول الطلب، راجع Rules"); }
+      } catch {
+        showToast("تعذر قبول الطلب، راجع Rules");
+      }
     }
 
     async function rejectFriendRequest(requesterUid) {
@@ -643,7 +904,9 @@
         await remove(ref(db, `friendRequests/${currentUserUid}/${requesterUid}`));
         showToast("تم رفض طلب الصداقة");
         renderFriendsModal();
-      } catch { showToast("تعذر رفض الطلب"); }
+      } catch {
+        showToast("تعذر رفض الطلب");
+      }
     }
 
     function renderFriendsModal() {
@@ -671,15 +934,37 @@
           `).join("")
         : `<div class="room-meta">لا يوجد أصدقاء بعد</div>`;
 
-      openModal("الأصدقاء وطلبات الصداقة", `<div style="margin-bottom:12px;"><strong>طلبات الصداقة (${reqEntries.length})</strong>${requestsHtml}</div><div><strong>قائمة الأصدقاء (${friendEntries.length})</strong>${friendsHtml}</div>`);
+      openModal(
+        "الأصدقاء وطلبات الصداقة",
+        `
+          <div style="margin-bottom:12px;">
+            <strong>طلبات الصداقة (${reqEntries.length})</strong>
+            ${requestsHtml}
+          </div>
+          <div>
+            <strong>قائمة الأصدقاء (${friendEntries.length})</strong>
+            ${friendsHtml}
+          </div>
+        `
+      );
 
-      modalBodyEl.querySelectorAll("[data-approve-uid]").forEach((btn) => btn.addEventListener("click", () => approveFriendRequest(btn.dataset.approveUid, btn.dataset.approveName)));
-      modalBodyEl.querySelectorAll("[data-reject-uid]").forEach((btn) => btn.addEventListener("click", () => rejectFriendRequest(btn.dataset.rejectUid)));
-      modalBodyEl.querySelectorAll("[data-dm-uid]").forEach((btn) => btn.addEventListener("click", () => { closeModal(); openPrivateChat(btn.dataset.dmUid, btn.dataset.dmName); }));
+      modalBodyEl.querySelectorAll("[data-approve-uid]").forEach((btn) => {
+        btn.addEventListener("click", () => approveFriendRequest(btn.dataset.approveUid, btn.dataset.approveName));
+      });
+      modalBodyEl.querySelectorAll("[data-reject-uid]").forEach((btn) => {
+        btn.addEventListener("click", () => rejectFriendRequest(btn.dataset.rejectUid));
+      });
+      modalBodyEl.querySelectorAll("[data-dm-uid]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          closeModal();
+          openPrivateChat(btn.dataset.dmUid, btn.dataset.dmName);
+        });
+      });
     }
 
     function appendMessageBubble(m, showPrivateBtn) {
       if (m?.uid && blockedMap[m.uid]) return;
+
       const item = document.createElement("div");
       const isMine = currentUserUid && m.uid === currentUserUid;
       item.className = isMine ? "bubble mine" : "bubble";
@@ -713,14 +998,17 @@
         blkBtn.textContent = "حظر";
         blkBtn.addEventListener("click", () => blockUser(m.uid, m.user || "مجهول"));
 
-        actions.append(dmBtn, frBtn, blkBtn);
+        actions.appendChild(dmBtn);
+        actions.appendChild(frBtn);
+        actions.appendChild(blkBtn);
         meta.appendChild(actions);
       }
 
       const body = document.createElement("div");
       body.textContent = m.text || "";
 
-      item.append(meta, body);
+      item.appendChild(meta);
+      item.appendChild(body);
 
       const menu = document.getElementById("liyo-msg-menu");
       item.addEventListener("contextmenu", (e) => {
@@ -732,6 +1020,7 @@
 
       chatBox.appendChild(item);
       chatBox.scrollTop = chatBox.scrollHeight;
+
       if (!isMine && !isInitialLoad) playMessageTone();
     }
 
@@ -740,19 +1029,29 @@
       chatBox.innerHTML = "";
       isInitialLoad = true;
       activeChatRef = ref(db, `rooms/${roomId}/messages`);
-      onChildAdded(activeChatRef, (snap) => { const m = snap.val(); if (m) appendMessageBubble(m, true); });
+
+      onChildAdded(activeChatRef, (snap) => {
+        const m = snap.val();
+        if (m) appendMessageBubble(m, true);
+      });
       setTimeout(() => { isInitialLoad = false; }, 600);
     }
 
-    function makeChatId(uidA, uidB) { return [uidA, uidB].sort().join("_"); }
+    function makeChatId(uidA, uidB) {
+      return [uidA, uidB].sort().join("_");
+    }
 
     async function openPrivateChat(targetUid, targetName = "مستخدم") {
       if (!currentUserUid || !targetUid || currentUserUid === targetUid) return;
-      if (blockedMap[targetUid]) { showToast("هذا المستخدم محظور لديك."); return; }
+      if (blockedMap[targetUid]) {
+        showToast("هذا المستخدم محظور لديك.");
+        return;
+      }
 
       chatMode = "dm";
       activeDmTarget = { uid: targetUid, name: targetName };
       activeDmChatId = makeChatId(currentUserUid, targetUid);
+
       currentRoomTitleEl.textContent = `محادثة خاصة: ${targetName}`;
       roomIdBadgeEl.textContent = "خاص";
       renderDmChips();
@@ -762,19 +1061,37 @@
       const myName = getCurrentName();
       try {
         await Promise.all([
-          update(ref(db, `userChats/${currentUserUid}/${activeDmChatId}`), { withUid: targetUid, withName: targetName, updatedAt: now }),
-          update(ref(db, `userChats/${targetUid}/${activeDmChatId}`), { withUid: currentUserUid, withName: myName, updatedAt: now })
+          update(ref(db, `userChats/${currentUserUid}/${activeDmChatId}`), {
+            withUid: targetUid,
+            withName: targetName,
+            updatedAt: now
+          }),
+          update(ref(db, `userChats/${targetUid}/${activeDmChatId}`), {
+            withUid: currentUserUid,
+            withName: myName,
+            updatedAt: now
+          })
         ]);
-      } catch (err) { console.error("DM index error:", err); }
+      } catch (err) {
+        console.error("DM index error:", err);
+      }
 
       if (activeChatRef) off(activeChatRef);
       chatBox.innerHTML = "";
       isInitialLoad = true;
       activeChatRef = ref(db, `directChats/${activeDmChatId}/messages`);
-      onChildAdded(activeChatRef, (snap) => { const m = snap.val(); if (m) appendMessageBubble(m, false); }, (err) => {
-        console.error("DM read error:", err);
-        chatBox.innerHTML = `<div class="status-note">تعذر فتح الرسائل الخاصة (راجع Rules)</div>`;
-      });
+
+      onChildAdded(
+        activeChatRef,
+        (snap) => {
+          const m = snap.val();
+          if (m) appendMessageBubble(m, false);
+        },
+        (err) => {
+          console.error("DM read error:", err);
+          chatBox.innerHTML = `<div class="status-note">تعذر فتح الرسائل الخاصة (راجع Rules)</div>`;
+        }
+      );
       setTimeout(() => { isInitialLoad = false; }, 600);
     }
 
@@ -792,8 +1109,45 @@
 
     async function ensureDefaultRooms() {
       for (const room of defaultRooms) {
-        try { await set(ref(db, `rooms/${room.id}/title`), room.title); } catch {}
+        try {
+          await set(ref(db, `rooms/${room.id}/title`), room.title);
+        } catch {}
       }
+    }
+
+    async function awardChatCoins(uid) {
+      const now = Date.now();
+      if (now - lastRewardTimestamp < CHAT_REWARD_COOLDOWN_MS) return;
+      lastRewardTimestamp = now;
+      const nextCoins = Number(currentUserData?.coins || 0) + CHAT_REWARD_COINS;
+      try {
+        await update(ref(db, `users/${uid}`), { coins: nextCoins });
+        currentUserData.coins = nextCoins;
+        syncCoinsUI(nextCoins);
+      } catch {}
+    }
+
+    async function sendChatPayload(text) {
+      const uid = auth.currentUser?.uid;
+      const user = getCurrentName();
+      if (!uid || !text || text.length > 500) return false;
+
+      if (chatMode === "dm" && activeDmChatId) {
+        await push(ref(db, `directChats/${activeDmChatId}/messages`), {
+          user,
+          text,
+          time: Date.now(),
+          uid
+        });
+      } else {
+        await push(ref(db, `rooms/${currentRoomId}/messages`), {
+          user,
+          text,
+          time: Date.now(),
+          uid
+        });
+      }
+      return true;
     }
 
     createRoomBtn?.addEventListener("click", async () => {
@@ -801,26 +1155,133 @@
       if (!title || !currentUserUid) return;
       const id = `room_${Date.now().toString(36)}`;
       try {
-        await set(ref(db, `rooms/${id}`), { title, createdBy: currentUserUid, createdAt: Date.now(), online: 1 });
+        await set(ref(db, `rooms/${id}`), {
+          title,
+          createdBy: currentUserUid,
+          createdAt: Date.now(),
+          online: 1
+        });
         newRoomInput.value = "";
         openRoom(id, title);
-      } catch { showToast("تعذر إنشاء الغرفة، تحقق من قواعد Firebase"); }
+      } catch {
+        showToast("تعذر إنشاء الغرفة، تحقق من قواعد Firebase");
+      }
     });
 
     sendBtn?.addEventListener("click", async () => {
       const uid = auth.currentUser?.uid;
       const text = (msgInput?.value || "").trim();
-      const user = getCurrentName();
-      if (!uid || !text || text.length > 500) return;
+      if (!uid || !text) return;
 
       try {
-        const targetPath = chatMode === "dm" && activeDmChatId
-          ? `directChats/${activeDmChatId}/messages`
-          : `rooms/${currentRoomId}/messages`;
-        await push(ref(db, targetPath), { user, text, time: Date.now(), uid });
+        await sendChatPayload(text);
         if (msgInput) msgInput.value = "";
-      } catch { showToast("تعذر الإرسال، تحقق من الصلاحيات أو الاتصال"); }
+        await awardChatCoins(uid);
+      } catch {
+        showToast("تعذر الإرسال، تحقق من الصلاحيات أو الاتصال");
+      }
     });
+
+    sendGiftBtn?.addEventListener("click", async () => {
+      const uid = auth.currentUser?.uid;
+      if (!uid) {
+        showToast("انتظر اكتمال تسجيل الدخول");
+        return;
+      }
+      const raw = giftSelect?.value || "🌹 وردة:10";
+      const [giftLabel, costStr] = raw.split(":");
+      const cost = Math.max(1, Number(costStr || 10));
+      const currentCoins = Number(currentUserData?.coins || 0);
+
+      if (currentCoins < cost) {
+        showToast(`رصيدك غير كافٍ (${currentCoins}/${cost}) — دردش أو اطلب المكافأة اليومية`);
+        return;
+      }
+
+      const targetName = chatMode === "dm" && activeDmTarget?.name
+        ? activeDmTarget.name
+        : currentRoomTitleEl.textContent || "الغرفة";
+
+      const nextCoins = currentCoins - cost;
+      const existingGifts = Array.isArray(currentUserData?.sentGifts) ? currentUserData.sentGifts : [];
+      const nextGifts = [...existingGifts.slice(-29), { gift: giftLabel, cost, to: targetName, time: Date.now() }];
+
+      try {
+        await update(ref(db, `users/${uid}`), {
+          coins: nextCoins,
+          sentGifts: nextGifts
+        });
+        currentUserData.coins = nextCoins;
+        currentUserData.sentGifts = nextGifts;
+        syncCoinsUI(nextCoins);
+
+        const giftMsg = chatMode === "dm" && activeDmTarget?.name
+          ? `🎁 أرسل هدية ${giftLabel} إلى ${activeDmTarget.name} (${cost} عملة)`
+          : `🎁 أرسل هدية ${giftLabel} في الغرفة (${cost} عملة)`;
+        await sendChatPayload(giftMsg);
+        showToast(`تم إرسال ${giftLabel}`);
+      } catch {
+        showToast("تعذر إرسال الهدية، تحقق من صلاحيات Firebase");
+      }
+    });
+
+    async function triggerCall(withVideo) {
+      if (!currentUserUid) {
+        showToast("انتظر اكتمال تسجيل الدخول");
+        return;
+      }
+      const targetId = chatMode === "dm" && activeDmChatId ? activeDmChatId : `room_${currentRoomId}`;
+      activeCallId = targetId;
+
+      try {
+        if (!navigator.mediaDevices?.getUserMedia) {
+          showToast("المتصفح لا يدعم الوصول للميكروفون/الكاميرا");
+          return;
+        }
+        if (localMediaStream) {
+          localMediaStream.getTracks().forEach((t) => t.stop());
+        }
+        localMediaStream = await navigator.mediaDevices.getUserMedia({
+          audio: true,
+          video: Boolean(withVideo)
+        });
+        if (localVideoEl) localVideoEl.srcObject = localMediaStream;
+        mediaCallBox?.classList.add("active");
+
+        if (window.LiyoPack?.startCall) {
+          await window.LiyoPack.startCall(db, activeCallId, currentUserUid, withVideo);
+        }
+        showToast(withVideo ? "تم بدء مكالمة الفيديو" : "تم بدء المكالمة الصوتية");
+      } catch (err) {
+        console.error("Call error:", err);
+        if (err?.name === "NotAllowedError") {
+          showToast("تم رفض إذن الميكروفون أو الكاميرا من المتصفح");
+        } else if (err?.name === "NotFoundError") {
+          showToast("لا يوجد ميكروفون أو كاميرا متاحة على الجهاز");
+        } else {
+          showToast("تعذر بدء الاتصال، تحقق من HTTPS والصلاحيات");
+        }
+      }
+    }
+
+    function stopLocalCall() {
+      if (localMediaStream) {
+        localMediaStream.getTracks().forEach((t) => t.stop());
+        localMediaStream = null;
+      }
+      if (localVideoEl) localVideoEl.srcObject = null;
+      if (remoteVideoEl) remoteVideoEl.srcObject = null;
+      mediaCallBox?.classList.remove("active");
+      if (window.LiyoPack?.hangup) {
+        window.LiyoPack.hangup(db, activeCallId);
+      }
+      activeCallId = null;
+      showToast("تم إنهاء المكالمة");
+    }
+
+    voiceCallBtn?.addEventListener("click", () => triggerCall(false));
+    videoCallBtn?.addEventListener("click", () => triggerCall(true));
+    hangupCallBtn?.addEventListener("click", stopLocalCall);
 
     saveProfileBtn?.addEventListener("click", async () => {
       const displayName = getCurrentName() || "مجهول";
@@ -828,7 +1289,10 @@
       syncNameUI(displayName);
       if (!currentUserUid) return;
       try {
-        await update(ref(db, `users/${currentUserUid}`), { name: displayName, updatedAt: Date.now() });
+        await update(ref(db, `users/${currentUserUid}`), {
+          name: displayName,
+          updatedAt: Date.now()
+        });
         profileStatusEl.textContent = "تم حفظ الاسم";
         showToast("تم حفظ الاسم");
       } catch {
@@ -840,21 +1304,34 @@
     claimDailyCoinsBtn?.addEventListener("click", async () => {
       if (!currentUserUid) return;
       const today = new Date().toISOString().slice(0, 10);
-      if (localStorage.getItem(STORAGE_DAILY_KEY) === today) { showToast("لقد استلمت مكافأة اليوم بالفعل."); return; }
+      if (localStorage.getItem(STORAGE_DAILY_KEY) === today) {
+        showToast("لقد استلمت مكافأة اليوم بالفعل.");
+        return;
+      }
       const nextCoins = Number(currentUserData?.coins || 0) + 50;
       try {
         await update(ref(db, `users/${currentUserUid}`), { coins: nextCoins });
         localStorage.setItem(STORAGE_DAILY_KEY, today);
         showToast("تمت إضافة 50 عملة تجريبية.");
-      } catch { showToast("تعذر تحديث العملات (قد تكون محمية في Rules)."); }
+      } catch {
+        showToast("تعذر تحديث العملات (قد تكون محمية في Rules).");
+      }
     });
 
     openPremiumBtn?.addEventListener("click", () => {
-      openModal("ترقية Premium", `
-        <p class="room-meta">التفعيل الحقيقي للدفع يجب أن يتم عبر بوابة دفع + Webhook يحدّث <code>users/{uid}/isPremium</code> من الخادم لمنع التلاعب.</p>
-        <div class="card"><strong>باقة Liyo VIP الشهرية</strong><div class="room-meta">شارة VIP + أولوية في الغرف + تخصيص إضافي</div></div>
-        <button id="demoPremiumBtn" class="primary" type="button" style="width:100%;">معاينة شارة VIP محلياً (تجريبي)</button>
-      `);
+      openModal(
+        "ترقية Premium",
+        `
+          <p class="room-meta">
+            التفعيل الحقيقي للدفع يجب أن يتم عبر بوابة دفع + Webhook يحدّث <code>users/{uid}/isPremium</code> من الخادم لمنع التلاعب.
+          </p>
+          <div class="card">
+            <strong>باقة Liyo VIP الشهرية</strong>
+            <div class="room-meta">شارة VIP + أولوية في الغرف + تخصيص إضافي</div>
+          </div>
+          <button id="demoPremiumBtn" class="primary" type="button" style="width:100%;">معاينة شارة VIP محلياً (تجريبي)</button>
+        `
+      );
       document.getElementById("demoPremiumBtn")?.addEventListener("click", () => {
         premiumBadgeEl.textContent = "VIP (معاينة)";
         closeModal();
@@ -865,8 +1342,14 @@
     blockedBtn?.addEventListener("click", () => {
       const list = Object.entries(blockedMap || {});
       const rows = list.length
-        ? list.map(([uid, info]) => `<div class="setting-item"><span>${escapeHtml(info?.name || uid)}</span><button type="button" data-unblock="${escapeHtml(uid)}">إلغاء الحظر</button></div>`).join("")
+        ? list.map(([uid, info]) => `
+            <div class="setting-item">
+              <span>${escapeHtml(info?.name || uid)}</span>
+              <button type="button" data-unblock="${escapeHtml(uid)}">إلغاء الحظر</button>
+            </div>
+          `).join("")
         : `<div class="room-meta">قائمة المحظورين فارغة حالياً</div>`;
+
       openModal("المحظورون", rows);
       modalBodyEl.querySelectorAll("[data-unblock]").forEach((btn) => {
         btn.addEventListener("click", async () => {
@@ -882,14 +1365,45 @@
 
     openSettingsBtn?.addEventListener("click", () => {
       const isRed = document.body.classList.contains("theme-red");
-      openModal("الإعدادات", `
-        <div class="setting-item"><div><strong>الثيم الأحمر</strong><div class="room-meta">تبديل خلفية التطبيق إلى الأحمر</div></div><button id="toggleRedThemeBtn" type="button">${isRed ? "الداكن" : "تفعيل الأحمر"}</button></div>
-        <div class="setting-item"><div><strong>صوت الرسائل</strong><div class="room-meta">تنبيه صوتي عند وصول رسالة</div></div><button id="toggleSoundBtn" type="button">${soundEnabled ? "إيقاف" : "تشغيل"}</button></div>
-        <div class="setting-item"><div><strong>تسجيل الخروج</strong><div class="room-meta">إنهاء الجلسة الحالية وفتح جلسة جديدة</div></div><button id="logoutBtn" type="button">خروج</button></div>
-        <div class="setting-item"><div><strong>حذف الحساب والبيانات</strong><div class="room-meta">مسح بياناتك من قاعدة البيانات والمتصفح</div></div><button id="deleteAccountBtn" class="danger" type="button">حذف</button></div>
-      `);
+      openModal(
+        "الإعدادات",
+        `
+          <div class="setting-item">
+            <div>
+              <strong>الثيم الأحمر</strong>
+              <div class="room-meta">تبديل خلفية التطبيق إلى الأحمر</div>
+            </div>
+            <button id="toggleRedThemeBtn" type="button">${isRed ? "الداكن" : "تفعيل الأحمر"}</button>
+          </div>
+          <div class="setting-item">
+            <div>
+              <strong>صوت الرسائل</strong>
+              <div class="room-meta">تنبيه صوتي عند وصول رسالة</div>
+            </div>
+            <button id="toggleSoundBtn" type="button">${soundEnabled ? "إيقاف" : "تشغيل"}</button>
+          </div>
+          <div class="setting-item">
+            <div>
+              <strong>تسجيل الخروج</strong>
+              <div class="room-meta">إنهاء الجلسة الحالية وفتح جلسة جديدة</div>
+            </div>
+            <button id="logoutBtn" type="button">خروج</button>
+          </div>
+          <div class="setting-item">
+            <div>
+              <strong>حذف الحساب والبيانات</strong>
+              <div class="room-meta">مسح بياناتك من قاعدة البيانات والمتصفح</div>
+            </div>
+            <button id="deleteAccountBtn" class="danger" type="button">حذف</button>
+          </div>
+        `
+      );
 
-      document.getElementById("toggleRedThemeBtn")?.addEventListener("click", () => { applyTheme(document.body.classList.contains("theme-red") ? "dark" : "red"); closeModal(); });
+      document.getElementById("toggleRedThemeBtn")?.addEventListener("click", () => {
+        applyTheme(document.body.classList.contains("theme-red") ? "dark" : "red");
+        closeModal();
+      });
+
       document.getElementById("toggleSoundBtn")?.addEventListener("click", () => {
         soundEnabled = !soundEnabled;
         localStorage.setItem(STORAGE_SOUND_KEY, String(soundEnabled));
@@ -897,9 +1411,17 @@
         if (btn) btn.textContent = soundEnabled ? "الصوت: مفعل" : "الصوت: مكتوم";
         closeModal();
       });
-      document.getElementById("logoutBtn")?.addEventListener("click", async () => { await signOut(auth); closeModal(); await signInAnonymously(auth); });
+
+      document.getElementById("logoutBtn")?.addEventListener("click", async () => {
+        await signOut(auth);
+        closeModal();
+        await signInAnonymously(auth);
+      });
+
       document.getElementById("deleteAccountBtn")?.addEventListener("click", async () => {
-        if (!currentUserUid || !confirm("هل أنت متأكد من حذف بيانات حسابك نهائياً؟")) return;
+        if (!currentUserUid) return;
+        const ok = confirm("هل أنت متأكد من حذف بيانات حسابك نهائياً؟");
+        if (!ok) return;
         try {
           await Promise.all([
             remove(ref(db, `users/${currentUserUid}`)),
@@ -931,16 +1453,22 @@
 
     window.addEventListener("liyo:tab", (e) => {
       const filter = e.detail;
-      if (filter === "private") { switchTab("chat"); renderDmChips(); }
-      else if (filter === "friends") { renderFriendsModal(); }
-      else if (filter === "unread") {
+      if (filter === "private") {
+        switchTab("chat");
+        renderDmChips();
+      } else if (filter === "friends") {
+        renderFriendsModal();
+      } else if (filter === "unread") {
         const reqCount = Object.keys(friendRequestsMap || {}).length;
         const chatCount = Object.keys(userChatsMap || {}).length;
-        openModal("غير مقروءة", `
-          <div class="setting-item"><span>طلبات صداقة واردة</span><strong>${reqCount}</strong></div>
-          <div class="setting-item"><span>المحادثات الخاصة النشطة</span><strong>${chatCount}</strong></div>
-          ${reqCount ? `<button type="button" class="primary" id="openReqFromUnreadBtn" style="width:100%;margin-top:8px;">عرض طلبات الصداقة</button>` : ""}
-        `);
+        openModal(
+          "غير مقروءة",
+          `
+            <div class="setting-item"><span>طلبات صداقة واردة</span><strong>${reqCount}</strong></div>
+            <div class="setting-item"><span>المحادثات الخاصة النشطة</span><strong>${chatCount}</strong></div>
+            ${reqCount ? `<button type="button" class="primary" id="openReqFromUnreadBtn" style="width:100%;margin-top:8px;">عرض طلبات الصداقة</button>` : ""}
+          `
+        );
         document.getElementById("openReqFromUnreadBtn")?.addEventListener("click", renderFriendsModal);
       } else if (filter === "family") {
         openModal("العائلة", `<div class="room-meta">ميزة العائلة قيد التجهيز — يمكنك إنشاء غرفة عائلية من تبويب الغرف.</div>`);
@@ -953,27 +1481,19 @@
       if (act === "friend") sendFriendRequest(msg.uid, msg.user || "مستخدم");
       if (act === "approve") approveFriendRequest(msg.uid, msg.user || "مستخدم");
       if (act === "block") blockUser(msg.uid, msg.user || "مجهول");
-      if (act === "forward" && msgInput) { msgInput.value = msg.text || ""; switchTab("chat"); showToast("تم نسخ الرسالة للإعادة"); }
-    });
-
-    window.addEventListener("liyo:call", async (e) => {
-      if (!currentUserUid) { showToast("انتظر اكتمال تسجيل الدخول"); return; }
-      const withVideo = !!e.detail?.video;
-      const targetId = chatMode === "dm" && activeDmChatId ? activeDmChatId : `room_${currentRoomId}`;
-      activeCallId = targetId;
-      try {
-        if (!navigator.mediaDevices?.getUserMedia) { showToast("المتصفح لا يدعم الوصول للميكروفون/الكاميرا"); return; }
-        await window.LiyoPack?.startCall(db, activeCallId, currentUserUid, withVideo);
-      } catch (err) {
-        console.error("Call error:", err);
-        showToast(err?.name === "NotAllowedError" ? "تم رفض إذن الميكروفون أو الكاميرا من المتصفح" : "تعذر بدء الاتصال، تحقق من الصلاحيات والشبكة");
+      if (act === "forward" && msgInput) {
+        msgInput.value = msg.text || "";
+        switchTab("chat");
+        showToast("تم نسخ الرسالة للإعادة");
       }
     });
 
+    window.addEventListener("liyo:call", async (e) => {
+      await triggerCall(!!e.detail?.video);
+    });
+
     window.addEventListener("liyo:hangup", () => {
-      window.LiyoPack?.hangup(db, activeCallId);
-      activeCallId = null;
-      showToast("تم إنهاء المكالمة");
+      stopLocalCall();
     });
 
     signInAnonymously(auth).catch((err) => {
@@ -983,7 +1503,10 @@
     });
 
     onAuthStateChanged(auth, async (currentUser) => {
-      if (!currentUser) { setPeerStatusUI(false, "غير متصل"); return; }
+      if (!currentUser) {
+        setPeerStatusUI(false, "غير متصل");
+        return;
+      }
       currentUserUid = currentUser.uid;
       profileUidEl.textContent = `ID: ${currentUser.uid}`;
 
@@ -992,7 +1515,9 @@
       try {
         await set(activePresenceRef, { online: true, lastSeen: Date.now() });
         await onDisconnect(activePresenceRef).set({ online: false, lastSeen: Date.now() });
-      } catch (err) { console.error("Presence set error:", err); }
+      } catch (err) {
+        console.error("Presence set error:", err);
+      }
       onValue(activePresenceRef, (snap) => {
         const val = snap.val();
         const isOnline = val ? !!val.online : true;
@@ -1009,13 +1534,16 @@
         document.getElementById("statFollowing").textContent = u?.following ?? 0;
         document.getElementById("statFans").textContent = u?.fans ?? 0;
         document.getElementById("statVisitors").textContent = u?.visitors ?? 0;
-        walletCoinsEl.textContent = u?.coins ?? 0;
+        syncCoinsUI(u?.coins ?? 0);
         premiumBadgeEl.textContent = u?.isPremium ? "VIP" : "عادي";
       });
 
       if (activeFriendsRef) off(activeFriendsRef);
       activeFriendsRef = ref(db, `friends/${currentUser.uid}`);
-      onValue(activeFriendsRef, (snap) => { friendsMap = snap.val() || {}; document.getElementById("statFriends").textContent = Object.keys(friendsMap).length; });
+      onValue(activeFriendsRef, (snap) => {
+        friendsMap = snap.val() || {};
+        document.getElementById("statFriends").textContent = Object.keys(friendsMap).length;
+      });
 
       if (activeFriendRequestsRef) off(activeFriendRequestsRef);
       activeFriendRequestsRef = ref(db, `friendRequests/${currentUser.uid}`);
@@ -1027,24 +1555,36 @@
 
       if (activeBlockedRef) off(activeBlockedRef);
       activeBlockedRef = ref(db, `users/${currentUser.uid}/blocked`);
-      onValue(activeBlockedRef, (snap) => { blockedMap = snap.val() || {}; renderDmChips(); });
+      onValue(activeBlockedRef, (snap) => {
+        blockedMap = snap.val() || {};
+        renderDmChips();
+      });
 
       if (activeUserChatsRef) off(activeUserChatsRef);
       activeUserChatsRef = ref(db, `userChats/${currentUser.uid}`);
-      onValue(activeUserChatsRef, (snap) => { userChatsMap = snap.val() || {}; renderDmChips(); });
+      onValue(activeUserChatsRef, (snap) => {
+        userChatsMap = snap.val() || {};
+        renderDmChips();
+      });
 
       await ensureDefaultRooms();
 
-      onValue(roomsRootRef, (snap) => { roomsStatusEl.textContent = "متصل بقاعدة الغرف"; renderRoomsList(snap.val()); }, () => {
-        roomsStatusEl.textContent = "تعذر قراءة الغرف (راجع Rules)";
-        renderRoomsList(null);
-      });
+      onValue(
+        roomsRootRef,
+        (snap) => {
+          roomsStatusEl.textContent = "متصل بقاعدة الغرف";
+          renderRoomsList(snap.val());
+        },
+        () => {
+          roomsStatusEl.textContent = "تعذر قراءة الغرف (راجع Rules)";
+          renderRoomsList(null);
+        }
+      );
 
       if (chatMode === "room") listenRoomMessages(currentRoomId);
     });
   </script>
 
-  <!-- فعِّل هذا السطر فقط إذا كان ملف liyo-pack.js يحتوي على كود JavaScript حقيقي -->
-  <!-- <script src="./liyo-pack.js?v=19"></script> -->
+  <script src="./liyo-pack.js?v=11"></script>
 </body>
 </html>
